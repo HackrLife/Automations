@@ -1,0 +1,22 @@
+name: Build the download feed
+on:
+  push:
+    branches: [main]
+    paths: ['*/automation.json', '*/workflow.json', 'scripts/build-feed.mjs']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/build-feed.mjs
+      - name: Commit the feed if it changed
+        run: |
+          git config user.name "Dev Das"
+          git config user.email "dev@hackrlife.com"
+          git add feed.json feed.xml README.md
+          git diff --cached --quiet || (git commit -m "Update the download feed" && git push)

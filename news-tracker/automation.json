@@ -1,0 +1,26 @@
+{
+  "id": "news-tracker",
+  "name": "News Tracker",
+  "summary": "Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns.",
+  "version": "1.0.0",
+  "workflow_name": "Check the news on any topic twice a day, score it with AI and post to Slack",
+  "file": "workflow.json",
+  "apps": [
+    "Schedule Trigger",
+    "HTTP Request",
+    "Code",
+    "Basic LLM Chain",
+    "OpenAI",
+    "If",
+    "Slack"
+  ],
+  "credentials": [
+    "OpenAI",
+    "Slack"
+  ],
+  "tested": "2026-11-29",
+  "tutorial": "https://www.hackrlife.com/p/news-tracker-n8n",
+  "first_published": "https://www.hackrlife.com/p/sandisk-up-871-nand-prices-up-40-what-s-next",
+  "first_published_date": "2026-01-07",
+  "status": "ready"
+}
