@@ -1,5 +1,5 @@
 {
-  "name": "Check the news on any topic twice a day, score it with AI and post to Slack",
+  "name": "Check the news on any topic, score it with AI and post to Slack",
   "nodes": [
     {
       "name": "Twice a day",

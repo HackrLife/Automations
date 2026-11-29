@@ -8,6 +8,6 @@
   <link>https://github.com/HackrLife/Automations/tree/main/news-tracker</link>
   <guid isPermaLink="false">news-tracker@1.0.0</guid>
   <description>Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns.</description>
-  <enclosure url="https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json" type="application/json" length="9455"/>
+  <enclosure url="https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json" type="application/json" length="9443"/>
 </item>
 </channel></rss>

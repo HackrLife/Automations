@@ -3,7 +3,7 @@
   "name": "News Tracker",
   "summary": "Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns.",
   "version": "1.0.0",
-  "workflow_name": "Check the news on any topic twice a day, score it with AI and post to Slack",
+  "workflow_name": "Check the news on any topic, score it with AI and post to Slack",
   "file": "workflow.json",
   "apps": [
     "Schedule Trigger",
