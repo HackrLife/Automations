@@ -1,5 +1,7 @@
 # News Tracker
 
+![News Tracker walkthrough](docs/news-tracker.gif)
+
 Reads Google News on any topic twice a day, scores the mood with AI and posts to Slack: an alert when the score reaches 7 out of 10, and a quiet update when it doesn't.
 
 Point it at a market you invest in, a sector you sell into, a set of competitors or a regulation you are waiting on. The topic, the search terms and the companies to name sit in one node, so watching something else means changing three fields.
