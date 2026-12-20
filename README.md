@@ -60,6 +60,10 @@ To change one, raise `version` in its `automation.json` along with the new `work
 
 Found a problem or want an automation? [Open an issue](https://github.com/HackrLife/Automations/issues) and name the automation in the title.
 
+## About this work
+
+Built by Dev Das as a personal project, on my own time and equipment. It is not connected to or endorsed by any employer. Demos run on synthetic or sample data. No real customer or company data is used.
+
 ## License
 
 MIT © Dev Das
