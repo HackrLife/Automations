@@ -1,0 +1,69 @@
+PYTHON CHEAT SHEET
+Everything you need to read the scripts in this course.
+
+RUN A CELL          Shift + Enter
+SHOW SOMETHING      print(total)
+A NOTE              # Python ignores this line
+
+NAMES AND TYPES
+  quantity = 10                 whole number (int)
+  price = 18.50                 decimal (float)
+  name = "Corner Cup"           text (str)
+  paid = True                   yes or no (bool)
+  int("10")   float("18.50")   str(10)       change the type
+
+TEXT
+  name.strip()                  remove spaces at both ends
+  name.lower()                  small letters
+  name.capitalize()             First letter only
+  name.replace("$", "")         swap one piece for another
+  name.split(",")               cut into a list
+  " ".join(words)               glue a list together
+  f"{name} owes ${owed:.2f}"    put values in a sentence
+
+LISTS (many things in order, counting from 0)
+  items = [10, 6, 4]
+  items[0]    items[:2]         first item, first two
+  len(items)  sum(items)        how many, total
+  items.append(12)              add one to the end
+
+DICTIONARIES (labelled values, one row of a table)
+  order = {"customer": "Corner Cup", "quantity": 6}
+  order["customer"]             look up a value
+  order["paid"] = "yes"         add or change a value
+
+REPEAT
+  for order in orders:
+      print(order["customer"])
+
+DECIDE
+  if score >= 7:
+      print("alert")
+  elif score <= 3:
+      print("warning")
+  else:
+      print("quiet")
+
+  ==  same as      !=  not the same     >=  at least     <=  at most
+  and   or   not   in
+
+NAME A JOB
+  def order_total(order):
+      return order["quantity"] * order["unit_price"]
+
+  order_total(orders[0])        call it
+
+SURVIVE A BAD VALUE
+  try:
+      number = int(typed)
+  except ValueError:
+      print("needs checking")
+
+WHEN IT BREAKS
+  Read the LAST line of the error first.
+  NameError      spelling, or an earlier cell has not been run
+  SyntaxError    a missing quote, bracket or colon
+  TypeError      text and numbers mixed together
+  ValueError     text that is not a plain number
+  KeyError       that label is not in the dictionary
+  IndentationError   the four spaces are missing or uneven

@@ -1,0 +1,323 @@
+{
+  "name": "Check the news on any topic for free, with no AI and no accounts",
+  "nodes": [
+    {
+      "name": "Click to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        112
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Change your settings here",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        112
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "topic",
+              "name": "topic",
+              "value": "memory and storage chips",
+              "type": "string"
+            },
+            {
+              "id": "search_queries",
+              "name": "search_queries",
+              "value": "NAND flash pricing 2026, SSD supply shortage, memory supercycle, AI storage demand",
+              "type": "string"
+            },
+            {
+              "id": "companies",
+              "name": "companies",
+              "value": "SNDK, MU, WDC, STX, POET",
+              "type": "string"
+            },
+            {
+              "id": "alert_at",
+              "name": "alert_at",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "up_words",
+              "name": "up_words",
+              "value": "rise, rises, rising, rose, gain, gains, growth, grow, grows, surge, surges, soar, soars, jump, jumps, strong, stronger, record, boost, boosts, lift, lifts, raise, raises, expand, expands, tight, shortage, demand, supercycle, upbeat, win, wins",
+              "type": "string"
+            },
+            {
+              "id": "down_words",
+              "name": "down_words",
+              "value": "fall, falls, falling, fell, drop, drops, decline, declines, slump, slumps, plunge, plunges, weak, weaker, soften, cut, cuts, loss, losses, glut, oversupply, slow, slows, slowdown, delay, delays, delayed, warn, warns, crash, downturn, correction",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Fetch the Google News feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        112
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://news.google.com/rss/search",
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.search_queries.split(\",\").map(s => \"(\" + s.trim() + \")\").join(\" OR \") }}"
+            },
+            {
+              "name": "hl",
+              "value": "en-US"
+            },
+            {
+              "name": "gl",
+              "value": "US"
+            },
+            {
+              "name": "ceid",
+              "value": "US:en"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "retryOnFail": true
+    },
+    {
+      "name": "Pull out the latest headlines",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        112
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const xml = String($input.first().json.data || '');\nconst items = xml.split('<item>').slice(1, 26);\nconst clean = s => s.replace(/<!\\[CDATA\\[|\\]\\]>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").trim();\nconst headlines = items.map((block, i) => {\n  const title = clean((block.match(/<title>([\\s\\S]*?)<\\/title>/) || [])[1] || '');\n  const date = clean((block.match(/<pubDate>([\\s\\S]*?)<\\/pubDate>/) || [])[1] || '');\n  return (i + 1) + '. ' + title + (date ? ' (' + date.slice(5, 16) + ')' : '');\n}).filter(line => line.length > 4);\nconst settings = $('Change your settings here').first().json;\nreturn [{ json: { topic: settings.topic, companies: settings.companies, headlineCount: headlines.length, headlines: headlines.join('\\n') } }];"
+      }
+    },
+    {
+      "name": "Score the mood by counting words",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        112
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const settings = $('Change your settings here').first().json;\nconst headlines = $input.first().json.headlines.split('\\n').filter(Boolean);\nconst list = text => new Set(text.split(',').map(w => w.trim().toLowerCase()).filter(Boolean));\nconst up = list(settings.up_words);\nconst down = list(settings.down_words);\n\nlet good = 0, bad = 0;\nfor (const headline of headlines) {\n  const words = headline.toLowerCase().match(/[a-z]+/g) || [];\n  const lean = words.filter(w => up.has(w)).length - words.filter(w => down.has(w)).length;\n  if (lean > 0) good = good + 1;\n  if (lean < 0) bad = bad + 1;\n}\nconst raw = good + bad === 0 ? 5.5 : 5.5 + 4.5 * (good - bad) / (good + bad);\nreturn [{ json: {\n  topic: settings.topic,\n  companies: settings.companies,\n  alert_at: settings.alert_at,\n  sentiment: Math.floor(raw * 10 + 0.5) / 10,\n  key_signal: `${good} headlines lean up, ${bad} lean down, ${headlines.length - good - bad} neutral`,\n  headlines: headlines.join('\\n'),\n} }];"
+      }
+    },
+    {
+      "name": "Is the score high enough?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        112
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.sentiment }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              },
+              "rightValue": "={{ $json.alert_at }}"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Your alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1344,
+        16
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "value": "=News alert: {{ $json.topic }}\n\nSentiment: {{ $json.sentiment }}/10\nKey signal: {{ $json.key_signal }}\n\nCompanies: {{ $json.companies }}",
+              "type": "string"
+            },
+            {
+              "id": "headlines",
+              "name": "headlines",
+              "value": "={{ $json.headlines }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Your update",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1344,
+        208
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "value": "=No major movement: {{ $json.topic }}\nSentiment: {{ $json.sentiment }}/10\nKey signal: {{ $json.key_signal }}",
+              "type": "string"
+            },
+            {
+              "id": "headlines",
+              "name": "headlines",
+              "value": "={{ $json.headlines }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -176
+      ],
+      "parameters": {
+        "content": "## Free to run\nNo accounts, no keys, no AI. Click **Execute workflow**, then open **Your alert** or **Your update** on the right.\n\nTo follow another subject, open **Change your settings here** and swap the values.",
+        "width": 440,
+        "height": 220
+      }
+    }
+  ],
+  "connections": {
+    "Click to run": {
+      "main": [
+        [
+          {
+            "node": "Change your settings here",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Change your settings here": {
+      "main": [
+        [
+          {
+            "node": "Fetch the Google News feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch the Google News feed": {
+      "main": [
+        [
+          {
+            "node": "Pull out the latest headlines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull out the latest headlines": {
+      "main": [
+        [
+          {
+            "node": "Score the mood by counting words",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score the mood by counting words": {
+      "main": [
+        [
+          {
+            "node": "Is the score high enough?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is the score high enough?": {
+      "main": [
+        [
+          {
+            "node": "Your alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Your update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -6,14 +6,18 @@ Each automation also runs on my own n8n under the same name, and has a full step
 
 ## Learn with it
 
-This repo is also a free course. Each lesson builds one automation in n8n and again in Python, with practice data, an exercise and solutions. **[Start the course](COURSE.md)**
+This repo is also a free course for people who have never coded. It starts with what data is and how to clean it, teaches enough Python and n8n to follow along, then builds real use cases. Every chapter has theory, practice, a test and practice work.
+
+**[Start the course](COURSE.md)**
+
+Want to skip the learning? Each use case has a notebook where you only fill in boxes, and an n8n file you paste in. The free versions need no accounts, keys or AI.
 
 ## Automations
 
 <!-- automations:start -->
 | Automation | What it does | Apps | Version | Lesson | Tutorial | Download |
 | --- | --- | --- | --- | --- | --- | --- |
-| [News Tracker](news-tracker/) | Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns. | Schedule Trigger, HTTP Request, Code, Basic LLM Chain, Google Gemini, If, Slack | 1.1.0 | [Lesson](news-tracker/lesson.md) | [Tutorial](https://www.hackrlife.com/p/news-tracker-n8n) | [workflow.json](https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json) |
+| [News Tracker](news-tracker/) | Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns. | Schedule Trigger, HTTP Request, Code, Basic LLM Chain, Google Gemini, If, Slack | 1.2.0 | [Lesson](news-tracker/lesson.md) | [Tutorial](https://www.hackrlife.com/p/news-tracker-n8n) | [workflow.json](https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json) |
 <!-- automations:end -->
 
 ## Import one into n8n
@@ -38,12 +42,16 @@ Every automation is listed in a feed that updates itself whenever a workflow cha
   automation.json       name, summary, version, apps, credentials, tutorial link
   README.md             what it does, setup, settings to change, test result
   lesson.md             the full lesson, where there is one
+  run.ipynb             a notebook where you only fill in boxes
+  free-workflow.json    a free n8n version that needs no logins
   notebook.ipynb        the same automation in Python
   exercise/             a task with solutions in n8n and Python
+foundations/            the first six chapters: data, Python and n8n
 COURSE.md               the course home page
 FORMAT.md               the format every lesson follows
 scripts/
   build-feed.mjs        builds feed.json, feed.xml and the table above
+  build_notebooks.py    builds the notebooks from the chapters
   sync_lesson.py        copies the real code into a lesson
   check_module.py       checks a lesson folder and runs its code
 .github/workflows/

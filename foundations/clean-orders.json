@@ -1,0 +1,175 @@
+{
+  "name": "Clean a messy list of orders",
+  "nodes": [
+    {
+      "name": "Click to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        112
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Paste your orders here",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        112
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "orders",
+              "name": "orders",
+              "value": "order_id,order_date,customer,product,quantity,unit_price,paid\n1001,2026-11-02,The Daily Grind,House Blend,10,18.50,yes\n1002,03/11/2026,  Corner Cup,house blend,6,$18.50,Yes\n1003,3 Nov 2026,Mina's Bakery,Decaf,4,21.00,Y\n1004,2026-11-04,the daily grind,Hse Blend,12,18.50,no\n1004,2026-11-04,the daily grind,Hse Blend,12,18.50,no\n1005,05/11/2026,Harbour Kiosk,Single Origin,3,\"$1,026.00\",yes\n1006,2026-11-05,Corner  Cup,Decaf,,21.00,yes\n1007,6 Nov 2026,Mina's Bakery,House Blend,-5,18.50,no\n1008,09/11/2026,Station Cafe,Single Origin,8,26.00,TRUE\n1009,2026-11-10,,House Blend,5,18.50,no\n1010,10/11/2026,STATION CAFE,Decaf ,2,21.00,N\n1011,31/11/2026,Harbour Kiosk,House Blend,7,18.50,yes\n1012,2026-11-12,The Daily Grind,Single Origin,ten,26.00,yes\n1013,13 Nov 2026,Corner Cup,HOUSE BLEND,9,18.50,paid\n1014,2026-11-13,Mina's Bakery,Single Origin,4,26.00,no\n1014,2026-11-13,Mina's Bakery,Single Origin,6,26.00,no\n1015,16/11/2026,Harbour Kiosk,Decaf,5,$21.00,no\n1016,2026-11-17,Station Cafe,House Blend,11,18.50,yes",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Clean each order",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        112
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// 1. Turn the pasted text into rows\nconst readCsv = text => {\n  const rows = [[]];\n  let cell = '', quoted = false;\n  for (const c of text.trim() + '\\n') {\n    if (c === '\"') quoted = !quoted;\n    else if (c === ',' && !quoted) { rows.at(-1).push(cell); cell = ''; }\n    else if (c === '\\n' && !quoted) { rows.at(-1).push(cell); cell = ''; rows.push([]); }\n    else if (c !== '\\r') cell += c;\n  }\n  rows.pop();\n  const names = rows.shift();\n  return rows.map(r => Object.fromEntries(names.map((n, i) => [n, r[i] ?? ''])));\n};\n\n// 2. One small tool for each kind of value\nconst tidy = v => String(v).split(/\\s+/).filter(Boolean).join(' ');\nconst sameThing = { 'Hse Blend': 'House Blend' };\nconst name = v => {\n  const n = tidy(v).split(' ').map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');\n  return sameThing[n] ?? n;\n};\nconst months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];\nconst date = v => {\n  let m, y, mo, d;\n  if (m = v.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/)) [y, mo, d] = [m[1], m[2], m[3]];\n  else if (m = v.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/)) [y, mo, d] = [m[3], m[2], m[1]];\n  else if (m = v.match(/^(\\d{1,2}) ([A-Za-z]{3}) (\\d{4})$/)) [y, mo, d] = [m[3], months.indexOf(m[2].toLowerCase()) + 1, m[1]];\n  const real = new Date(Date.UTC(+y, +mo - 1, +d));\n  if (!m || real.getUTCMonth() !== +mo - 1 || real.getUTCDate() !== +d) throw `'${v}' is not a date`;\n  return real.toISOString().slice(0, 10);\n};\nconst number = v => {\n  const n = Number(v.replaceAll('$', '').replaceAll(',', ''));\n  if (Number.isNaN(n)) throw `'${v}' is not a number`;\n  return n;\n};\nconst yesNo = v => {\n  if (['yes', 'y', 'true', 'paid'].includes(v.toLowerCase())) return 'yes';\n  if (['no', 'n', 'false', 'unpaid'].includes(v.toLowerCase())) return 'no';\n  throw `'${v}' is not a yes or a no`;\n};\n\n// 3. Which tool each column needs, and what counts as sensible\nconst tools = { order_date: date, customer: name, product: name, quantity: number, unit_price: number, paid: yesNo };\nconst mustHave = ['order_id', 'order_date', 'customer', 'product', 'quantity', 'unit_price'];\nconst limits = { quantity: [1, 500], unit_price: [1, 200] };\n\n// 4. Clean every row and note anything that is wrong\nconst cleaned = readCsv($input.first().json.orders).map(row => {\n  const out = {}, why = [];\n  for (const [column, raw] of Object.entries(row)) {\n    let value = tidy(raw);\n    if (value === '') {\n      if (mustHave.includes(column)) why.push(`${column} is missing`);\n    } else {\n      try {\n        if (tools[column]) value = tools[column](value);\n        const limit = limits[column];\n        if (limit && (value < limit[0] || value > limit[1])) why.push(`${column} is ${value}, outside ${limit[0]} to ${limit[1]}`);\n      } catch (problem) { why.push(`${column}: ${problem}`); }\n    }\n    out[column] = value;\n  }\n  return { ...out, why };\n});\n\n// 5. Drop exact repeats, and flag an id that appears with different details\nconst seen = new Set();\nconst unique = cleaned.filter(r => !seen.has(JSON.stringify(r)) && seen.add(JSON.stringify(r)));\nreturn unique.map(r => {\n  const clash = unique.filter(o => o.order_id === r.order_id).length > 1;\n  const why = clash ? [...r.why, `order_id ${r.order_id} appears with different details`] : r.why;\n  return { json: { ...r, why: why.join('; ') } };\n});"
+      }
+    },
+    {
+      "name": "Is anything wrong?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        112
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "why",
+              "leftValue": "={{ $json.why }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Check by hand",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        896,
+        16
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Ready to use",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        896,
+        208
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -160
+      ],
+      "parameters": {
+        "content": "## Free to run\nNo accounts, no keys, no AI. Click **Execute workflow**, then open the two nodes on the right.\n\nTo use your own list, open **Paste your orders here** and swap the text. Keep the same column names.",
+        "width": 420,
+        "height": 220
+      }
+    }
+  ],
+  "connections": {
+    "Click to run": {
+      "main": [
+        [
+          {
+            "node": "Paste your orders here",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste your orders here": {
+      "main": [
+        [
+          {
+            "node": "Clean each order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean each order": {
+      "main": [
+        [
+          {
+            "node": "Is anything wrong?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is anything wrong?": {
+      "main": [
+        [
+          {
+            "node": "Check by hand",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ready to use",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

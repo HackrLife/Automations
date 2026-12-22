@@ -1,0 +1,19 @@
+order_id,order_date,customer,product,quantity,unit_price,paid
+1001,2026-11-02,The Daily Grind,House Blend,10,18.50,yes
+1002,03/11/2026,  Corner Cup,house blend,6,$18.50,Yes
+1003,3 Nov 2026,Mina's Bakery,Decaf,4,21.00,Y
+1004,2026-11-04,the daily grind,Hse Blend,12,18.50,no
+1004,2026-11-04,the daily grind,Hse Blend,12,18.50,no
+1005,05/11/2026,Harbour Kiosk,Single Origin,3,"$1,026.00",yes
+1006,2026-11-05,Corner  Cup,Decaf,,21.00,yes
+1007,6 Nov 2026,Mina's Bakery,House Blend,-5,18.50,no
+1008,09/11/2026,Station Cafe,Single Origin,8,26.00,TRUE
+1009,2026-11-10,,House Blend,5,18.50,no
+1010,10/11/2026,STATION CAFE,Decaf ,2,21.00,N
+1011,31/11/2026,Harbour Kiosk,House Blend,7,18.50,yes
+1012,2026-11-12,The Daily Grind,Single Origin,ten,26.00,yes
+1013,13 Nov 2026,Corner Cup,HOUSE BLEND,9,18.50,paid
+1014,2026-11-13,Mina's Bakery,Single Origin,4,26.00,no
+1014,2026-11-13,Mina's Bakery,Single Origin,6,26.00,no
+1015,16/11/2026,Harbour Kiosk,Decaf,5,$21.00,no
+1016,2026-11-17,Station Cafe,House Blend,11,18.50,yes

@@ -10,9 +10,9 @@ from nbclient import NotebookClient
 
 from sync_lesson import MARKER, filled
 
-SECTIONS = ["The situation", "What you will build", "What you will learn", "What you need", "The flow at a glance",
-            "Build it in n8n", "Build it in Python", "Why it works", "Run it for real",
-            "Common problems and fixes", "Check your understanding", "Your turn"]
+SECTIONS = ["The business need", "Define the problem", "Run it free first", "Build the data", "Set it up",
+            "Write the commands", "Wire up the nodes", "Run it",
+            "Common problems and fixes", "Test yourself", "Practice work"]
 KEYS = re.compile(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{16,}|xox[abprs]-[A-Za-z0-9-]{10,}|hooks\.slack\.com/services/T\w+|AIza[\w-]{30,}")
 NOTES = re.compile(r"\bTODO\b|\bTBD\b|\\?\[Dev:|lorem ipsum", re.I)
 
@@ -20,8 +20,8 @@ NOTES = re.compile(r"\bTODO\b|\bTBD\b|\\?\[Dev:|lorem ipsum", re.I)
 def check(folder):
     problems = []
     script = folder / (folder.name.replace("-", "_") + ".py")
-    notebooks = [folder / "notebook.ipynb", folder / "exercise/solution/solution.ipynb"]
-    workflows = [folder / "workflow.json", folder / "exercise/solution/workflow.json"]
+    notebooks = [folder / "run.ipynb", folder / "notebook.ipynb", folder / "exercise/solution/solution.ipynb"]
+    workflows = [folder / "free-workflow.json", folder / "workflow.json", folder / "exercise/solution/workflow.json"]
     for path in [folder / "automation.json", folder / "README.md", folder / "lesson.md", folder / "sample",
                  folder / "exercise/README.md", script, *notebooks, *workflows]:
         if not path.exists():
@@ -33,8 +33,12 @@ def check(folder):
     if filled(folder) != lesson:
         problems.append("lesson.md does not match the code: run scripts/sync_lesson.py")
     markers = {m.group(1) for m in MARKER.finditer(lesson)}
-    if not {"workflow", "script"} <= markers:
-        problems.append("lesson.md must show the whole workflow and the whole script")
+    if not {"workflow", "script", "file: free-workflow.json"} <= markers:
+        problems.append("lesson.md must show the free workflow, the whole workflow and the whole script")
+    needs_login = [node["name"] for node in json.loads((folder / "free-workflow.json").read_text(encoding="utf-8"))["nodes"]
+                   if re.search(r"langchain|slack|gmail|google|openAi", node["type"])]
+    if needs_login:
+        problems.append(f"free-workflow.json must run without logins, but uses {needs_login}")
     shown = " + ".join(m for m in markers if m.startswith("node: "))
     for node in json.loads((folder / "workflow.json").read_text(encoding="utf-8"))["nodes"]:
         if node["name"] not in shown:

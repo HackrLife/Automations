@@ -1,0 +1,9 @@
+order_id,order_date,customer,product,quantity,unit_price,paid,why
+1005,2026-11-05,Harbour Kiosk,Single Origin,3,1026,yes,"unit_price is 1026, outside 1 to 200"
+1006,2026-11-05,Corner Cup,Decaf,,21,yes,quantity is missing
+1007,2026-11-06,Mina's Bakery,House Blend,-5,18.5,no,"quantity is -5, outside 1 to 500"
+1009,2026-11-10,,House Blend,5,18.5,no,customer is missing
+1011,31/11/2026,Harbour Kiosk,House Blend,7,18.5,yes,order_date: '31/11/2026' is not a date
+1012,2026-11-12,The Daily Grind,Single Origin,ten,26,yes,quantity: 'ten' is not a number
+1014,2026-11-13,Mina's Bakery,Single Origin,4,26,no,order_id 1014 appears with different details
+1014,2026-11-13,Mina's Bakery,Single Origin,6,26,no,order_id 1014 appears with different details

@@ -3,12 +3,15 @@
 The Python twin of workflow.json. Needs Python 3.9 or later and nothing else.
 
   python news_tracker.py            practice run on the sample files, no accounts needed
+  python news_tracker.py --free     real news, scored by counting words, printed here. No accounts, no cost
   python news_tracker.py --live     real news, a real model and a real Slack message
 
 A live run reads two environment variables: GEMINI_API_KEY and SLACK_WEBHOOK_URL.
 """
 import json
+import math
 import os
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -25,6 +28,8 @@ SETTINGS = {
 MODEL = "gemini-3.5-flash-lite"
 ALERT_AT = 7
 MAX_HEADLINES = 25
+UP_WORDS = "rise, rises, rising, rose, gain, gains, growth, grow, grows, surge, surges, soar, soars, jump, jumps, strong, stronger, record, boost, boosts, lift, lifts, raise, raises, expand, expands, tight, shortage, demand, supercycle, upbeat, win, wins"
+DOWN_WORDS = "fall, falls, falling, fell, drop, drops, decline, declines, slump, slumps, plunge, plunges, weak, weaker, soften, cut, cuts, loss, losses, glut, oversupply, slow, slows, slowdown, delay, delays, delayed, warn, warns, crash, downturn, correction"
 
 
 def build_feed_url(search_queries):
@@ -105,6 +110,26 @@ def read_reply(reply_text):
     }
 
 
+def score_by_words(headlines, up_words=UP_WORDS, down_words=DOWN_WORDS):
+    up = {word.strip().lower() for word in up_words.split(",") if word.strip()}
+    down = {word.strip().lower() for word in down_words.split(",") if word.strip()}
+    good = bad = 0
+    for headline in headlines:
+        words = re.findall(r"[a-z]+", headline.lower())
+        lean = sum(word in up for word in words) - sum(word in down for word in words)
+        if lean > 0:
+            good = good + 1
+        elif lean < 0:
+            bad = bad + 1
+    score = 5.5 if good + bad == 0 else 5.5 + 4.5 * (good - bad) / (good + bad)
+    score = math.floor(score * 10 + 0.5) / 10
+    return {
+        "sentiment": int(score) if score.is_integer() else score,
+        "key_signal": f"{good} headlines lean up, {bad} lean down, {len(headlines) - good - bad} neutral",
+        "action_item": "Read the headlines before you act on this",
+    }
+
+
 def write_message(result, settings, alert_at=ALERT_AT):
     if result["sentiment"] >= alert_at:
         return (
@@ -131,25 +156,28 @@ def post_to_slack(text, webhook_url):
         return response.status
 
 
-def run(live=False, settings=SETTINGS, sample_reply="alert"):
+def run(live=False, free=False, settings=SETTINGS, sample_reply="alert"):
     if live:
         api_key, webhook = os.environ["GEMINI_API_KEY"], os.environ["SLACK_WEBHOOK_URL"]
+    if live or free:
         feed = fetch_feed(build_feed_url(settings["search_queries"]))
     else:
         feed = (HERE / "sample" / "feed.xml").read_text(encoding="utf-8")
     headlines = pull_headlines(feed)
     if not headlines:
         raise RuntimeError("The feed has no headlines. Try broader search terms.")
-    if live:
-        reply = ask_model(*build_prompt(settings["topic"], headlines), api_key)
+    if free:
+        result = score_by_words(headlines)
+    elif live:
+        result = read_reply(ask_model(*build_prompt(settings["topic"], headlines), api_key))
     else:
         replies = json.loads((HERE / "sample" / "model_replies.json").read_text(encoding="utf-8"))
-        reply = json.dumps(replies[sample_reply])
-    message = write_message(read_reply(reply), settings)
+        result = read_reply(json.dumps(replies[sample_reply]))
+    message = write_message(result, settings)
     if live:
         post_to_slack(message, webhook)
     return message
 
 
 if __name__ == "__main__":
-    print(run(live="--live" in sys.argv))
+    print(run(live="--live" in sys.argv, free="--free" in sys.argv))
