@@ -4,12 +4,16 @@ Every n8n automation I build for HackrLife, one folder per automation. They are 
 
 Each automation also runs on my own n8n under the same name, and has a full step-by-step tutorial on [hackrlife.com](https://www.hackrlife.com).
 
+## Learn with it
+
+This repo is also a free course. Each lesson builds one automation in n8n and again in Python, with practice data, an exercise and solutions. **[Start the course](COURSE.md)**
+
 ## Automations
 
 <!-- automations:start -->
-| Automation | What it does | Apps | Version | Tutorial | Download |
-| --- | --- | --- | --- | --- | --- |
-| [News Tracker](news-tracker/) | Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns. | Schedule Trigger, HTTP Request, Code, Basic LLM Chain, OpenAI, If, Slack | 1.0.0 | [Tutorial](https://www.hackrlife.com/p/news-tracker-n8n) | [workflow.json](https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json) |
+| Automation | What it does | Apps | Version | Lesson | Tutorial | Download |
+| --- | --- | --- | --- | --- | --- | --- |
+| [News Tracker](news-tracker/) | Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns. | Schedule Trigger, HTTP Request, Code, Basic LLM Chain, OpenAI, If, Slack | 1.0.0 | [Lesson](news-tracker/lesson.md) | [Tutorial](https://www.hackrlife.com/p/news-tracker-n8n) | [workflow.json](https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json) |
 <!-- automations:end -->
 
 ## Import one into n8n
@@ -33,8 +37,14 @@ Every automation is listed in a feed that updates itself whenever a workflow cha
   workflow.json         the n8n workflow, ready to import, with no credentials
   automation.json       name, summary, version, apps, credentials, tutorial link
   README.md             what it does, setup, settings to change, test result
+  lesson.md             the full lesson, where there is one
+  notebook.ipynb        the same automation in Python
+  exercise/             a task with solutions in n8n and Python
+COURSE.md               the course home page
+FORMAT.md               the format every lesson follows
 scripts/
   build-feed.mjs        builds feed.json, feed.xml and the table above
+  check_module.py       checks a lesson folder and runs its code
 .github/workflows/
   feed.yml              runs the build on every push that changes an automation
 ```

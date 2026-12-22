@@ -1,0 +1,17 @@
+{
+  "alert": {
+    "sentiment": 8,
+    "key_signal": "Contract prices rose again while SSD supply stays tight",
+    "action_item": "Watch supplier guidance and the new plant's opening date"
+  },
+  "quiet": {
+    "sentiment": 5,
+    "key_signal": "Higher prices are offset by softer PC demand",
+    "action_item": "Check again after the next supplier update"
+  },
+  "warning": {
+    "sentiment": 2,
+    "key_signal": "Demand is weakening faster than supply is being cut",
+    "action_item": "Look for price cuts in the next contract round"
+  }
+}

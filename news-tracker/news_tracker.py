@@ -1,0 +1,150 @@
+"""News Tracker: check the news on any topic, score it with AI and post to Slack.
+
+The Python twin of workflow.json. Needs Python 3.9 or later and nothing else.
+
+  python news_tracker.py            practice run on the sample files, no accounts needed
+  python news_tracker.py --live     real news, a real model and a real Slack message
+
+A live run reads two environment variables: OPENAI_API_KEY and SLACK_WEBHOOK_URL.
+"""
+import json
+import os
+import sys
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
+
+SETTINGS = {
+    "topic": "memory and storage chips",
+    "search_queries": "NAND flash pricing 2026, SSD supply shortage, memory supercycle, AI storage demand",
+    "companies": "SNDK, MU, WDC, STX, POET",
+}
+MODEL = "gpt-6-luna"
+ALERT_AT = 7
+MAX_HEADLINES = 25
+
+
+def build_feed_url(search_queries):
+    terms = [t.strip() for t in search_queries.split(",") if t.strip()]
+    query = " OR ".join(f"({t})" for t in terms)
+    params = {"q": query, "hl": "en-US", "gl": "US", "ceid": "US:en"}
+    return "https://news.google.com/rss/search?" + urllib.parse.urlencode(params)
+
+
+def fetch_feed(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "news-tracker/1.0"})
+    with urllib.request.urlopen(request, timeout=20) as response:
+        return response.read().decode("utf-8")
+
+
+def pull_headlines(feed_xml, limit=MAX_HEADLINES):
+    lines = []
+    for number, item in enumerate(ET.fromstring(feed_xml).findall("./channel/item")[:limit], 1):
+        title = (item.findtext("title") or "").strip()
+        date = (item.findtext("pubDate") or "").strip()[5:16]
+        lines.append(f"{number}. {title}" + (f" ({date})" if date else ""))
+    return lines
+
+
+def build_messages(topic, headlines):
+    system = (
+        f"You are an analyst who covers {topic}. Analyze these headlines for: "
+        "1) Pricing trends (bullish/bearish), 2) Supply-demand signals, "
+        "3) Key company moves, 4) Investment implications. Return a brief JSON summary "
+        "with 'sentiment' (1-10), 'key_signal', and 'action_item'."
+    )
+    user = f"Analyze these headlines about {topic}:\n\n" + "\n".join(headlines)
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def ask_model(messages, api_key, model=MODEL):
+    schema = {
+        "type": "object",
+        "properties": {
+            "sentiment": {"type": "number"},
+            "key_signal": {"type": "string"},
+            "action_item": {"type": "string"},
+        },
+        "required": ["sentiment", "key_signal", "action_item"],
+        "additionalProperties": False,
+    }
+    body = {
+        "model": model,
+        "messages": messages,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "news_mood", "strict": True, "schema": schema},
+        },
+    }
+    request = urllib.request.Request(
+        "https://api.openai.com/v1/chat/completions",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.load(response)["choices"][0]["message"]["content"]
+
+
+def read_reply(reply_text):
+    reply = json.loads(reply_text)
+    score = float(reply["sentiment"])
+    if not 1 <= score <= 10:
+        raise ValueError(f"The model returned a score of {score}, outside 1 to 10")
+    return {
+        "sentiment": int(score) if score.is_integer() else score,
+        "key_signal": str(reply["key_signal"]),
+        "action_item": str(reply["action_item"]),
+    }
+
+
+def write_message(result, settings, alert_at=ALERT_AT):
+    if result["sentiment"] >= alert_at:
+        return (
+            f"📈 *News alert: {settings['topic']}*\n\n"
+            f"Sentiment: {result['sentiment']}/10\n"
+            f"Key Signal: {result['key_signal']}\n"
+            f"Action: {result['action_item']}\n\n"
+            f"Companies: {settings['companies']}"
+        )
+    return (
+        f"📊 *No major movement: {settings['topic']}*\n"
+        f"Sentiment: {result['sentiment']}/10\n"
+        f"Key Signal: {result['key_signal']}"
+    )
+
+
+def post_to_slack(text, webhook_url):
+    request = urllib.request.Request(
+        webhook_url,
+        data=json.dumps({"text": text}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=20) as response:
+        return response.status
+
+
+def run(live=False, settings=SETTINGS, sample_reply="alert"):
+    if live:
+        api_key, webhook = os.environ["OPENAI_API_KEY"], os.environ["SLACK_WEBHOOK_URL"]
+        feed = fetch_feed(build_feed_url(settings["search_queries"]))
+    else:
+        feed = (HERE / "sample" / "feed.xml").read_text(encoding="utf-8")
+    headlines = pull_headlines(feed)
+    if not headlines:
+        raise RuntimeError("The feed has no headlines. Try broader search terms.")
+    if live:
+        reply = ask_model(build_messages(settings["topic"], headlines), api_key)
+    else:
+        replies = json.loads((HERE / "sample" / "model_replies.json").read_text(encoding="utf-8"))
+        reply = json.dumps(replies[sample_reply])
+    message = write_message(read_reply(reply), settings)
+    if live:
+        post_to_slack(message, webhook)
+    return message
+
+
+if __name__ == "__main__":
+    print(run(live="--live" in sys.argv))

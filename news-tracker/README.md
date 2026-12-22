@@ -7,6 +7,7 @@ Reads Google News on any topic twice a day, scores the mood with AI and posts to
 Point it at a market you invest in, a sector you sell into, a set of competitors or a regulation you are waiting on. The topic, the search terms and the companies to name sit in one node, so watching something else means changing three fields.
 
 - **Download:** [`workflow.json`](https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json)
+- **Learn it step by step, in n8n and Python:** [`lesson.md`](lesson.md)
 - **Full tutorial:** [Track the news on any topic and post it to Slack](https://www.hackrlife.com/p/news-tracker-n8n)
 - **First published:** in the [7 January 2026 Daily Briefing](https://www.hackrlife.com/p/sandisk-up-871-nand-prices-up-40-what-s-next)
 

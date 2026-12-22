@@ -38,8 +38,8 @@ ${items.map((i) => `<item>
 `;
 writeFileSync(join(root, 'feed.xml'), rss);
 
-const table = ['| Automation | What it does | Apps | Version | Tutorial | Download |', '| --- | --- | --- | --- | --- | --- |',
-  ...items.map((i) => `| [${i.name}](${i.id}/) | ${i.summary} | ${i.apps.join(', ')} | ${i.version} | ${i.tutorial ? `[Tutorial](${i.tutorial})` : ''} | [workflow.json](${i.download}) |`)].join('\n');
+const table = ['| Automation | What it does | Apps | Version | Lesson | Tutorial | Download |', '| --- | --- | --- | --- | --- | --- | --- |',
+  ...items.map((i) => `| [${i.name}](${i.id}/) | ${i.summary} | ${i.apps.join(', ')} | ${i.version} | ${existsSync(join(root, i.id, 'lesson.md')) ? `[Lesson](${i.id}/lesson.md)` : ''} | ${i.tutorial ? `[Tutorial](${i.tutorial})` : ''} | [workflow.json](${i.download}) |`)].join('\n');
 const readme = join(root, 'README.md');
 const r = readFileSync(readme, 'utf8');
 writeFileSync(readme, r.replace(/<!-- automations:start -->[\s\S]*<!-- automations:end -->/, `<!-- automations:start -->\n${table}\n<!-- automations:end -->`));
