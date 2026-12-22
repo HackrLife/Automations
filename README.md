@@ -44,6 +44,7 @@ COURSE.md               the course home page
 FORMAT.md               the format every lesson follows
 scripts/
   build-feed.mjs        builds feed.json, feed.xml and the table above
+  sync_lesson.py        copies the real code into a lesson
   check_module.py       checks a lesson folder and runs its code
 .github/workflows/
   feed.yml              runs the build on every push that changes an automation

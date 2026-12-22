@@ -8,9 +8,11 @@ from pathlib import Path
 import nbformat
 from nbclient import NotebookClient
 
-SECTIONS = ["What you will build", "What you will learn", "What you need", "The flow at a glance",
+from sync_lesson import MARKER, filled
+
+SECTIONS = ["The situation", "What you will build", "What you will learn", "What you need", "The flow at a glance",
             "Build it in n8n", "Build it in Python", "Why it works", "Run it for real",
-            "Common problems and fixes", "Your turn"]
+            "Common problems and fixes", "Check your understanding", "Your turn"]
 KEYS = re.compile(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{16,}|xox[abprs]-[A-Za-z0-9-]{10,}|hooks\.slack\.com/services/T\w+|AIza[\w-]{30,}")
 NOTES = re.compile(r"\bTODO\b|\bTBD\b|\\?\[Dev:|lorem ipsum", re.I)
 
@@ -27,7 +29,17 @@ def check(folder):
     if problems:
         return problems
 
-    headings = re.findall(r"^## (.+)$", (folder / "lesson.md").read_text(encoding="utf-8"), re.M)
+    lesson = (folder / "lesson.md").read_text(encoding="utf-8")
+    if filled(folder) != lesson:
+        problems.append("lesson.md does not match the code: run scripts/sync_lesson.py")
+    markers = {m.group(1) for m in MARKER.finditer(lesson)}
+    if not {"workflow", "script"} <= markers:
+        problems.append("lesson.md must show the whole workflow and the whole script")
+    shown = " + ".join(m for m in markers if m.startswith("node: "))
+    for node in json.loads((folder / "workflow.json").read_text(encoding="utf-8"))["nodes"]:
+        if node["name"] not in shown:
+            problems.append(f"lesson.md does not explain the node: {node['name']}")
+    headings = re.findall(r"^## (.+)$", re.sub(r"^```.*?^```$", "", lesson, flags=re.S | re.M), re.M)
     if headings != SECTIONS:
         problems.append(f"lesson.md sections are {headings}")
 
