@@ -18,6 +18,8 @@ Every automation in this course is those three steps with different things at ea
 
 **Run the first cell** before anything else. It puts four small practice files in your notebook. All of them are made up.
 
+If Colab says **Too many sessions**, your last notebook is still running. Click **Manage sessions**, use the bin beside the old one, and try again.
+
 <!-- setup
 FILES = {
     "orders.csv": """customer,product,quantity,unit_price,paid
