@@ -89,7 +89,8 @@ You might argue that `ten` obviously means 10. That is a fair rule, as long as y
 Colab runs notebooks in your browser, and its free plan is enough for this. You need a Google account and nothing else.
 
 1. Choose **Runtime**, then **Run all**. It starts with the Harbour Lane file.
-2. Compare its list with yours.
+2. Colab warns that the notebook was not written by Google, as it does for every notebook opened from GitHub. Click **Run anyway**.
+3. Compare its list with yours.
 
 You should see this:
 

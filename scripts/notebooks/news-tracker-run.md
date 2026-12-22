@@ -5,6 +5,8 @@ The swap-and-run version of the [news tracker lesson](https://github.com/HackrLi
 1. Choose **Runtime**, then **Run all** to see it work.
 2. Change the boxes below to your own subject and run it again.
 
+The first time, Colab warns that the notebook was not written by Google. It says this about every notebook opened from GitHub. Click **Run anyway** if you are happy to go on. You can read the code first with **Show code**.
+
 **It is free as it stands.** It reads public news and scores the mood by counting words, so there is no AI, no key and nothing to pay. If you want a model to do the reading, choose **Gemini** and paste your own key when it asks.
 
 ```python form Your settings

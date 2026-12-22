@@ -5,6 +5,8 @@ Part of [chapter 3](https://github.com/HackrLife/Automations/blob/main/foundatio
 1. Choose **Runtime**, then **Run all**. It cleans the practice file first.
 2. To clean your own file, choose **My own file** below, fill in your column names and run it again. You will be asked to pick the file.
 
+The first time, Colab warns that the notebook was not written by Google. It says this about every notebook opened from GitHub. Click **Run anyway** if you are happy to go on. You can read the code first with **Show code**.
+
 It uses no AI and needs no keys. Your file is only read by your own copy of this notebook.
 
 ```python form Your settings

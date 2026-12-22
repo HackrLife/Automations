@@ -2,7 +2,7 @@
 
 [Course home](../COURSE.md) · Back: [Chapter 3](03-cleaning-data.md) · Next: [Chapter 5, making Python do the work](05-python-doing-the-work.md)
 
-**[Open this chapter as a notebook in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/04-python-first-steps.ipynb)**, where you can run every example and have your answers marked. You don't need to install anything.
+**[Open this chapter as a notebook in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/04-python-first-steps.ipynb)**, where you can run every example and have your answers marked. You don't need to install anything. When Colab warns that the notebook was not written by Google, click **Run anyway**. It says this about every notebook opened from GitHub.
 
 **Time:** 45 minutes · **You need:** a browser
 

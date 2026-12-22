@@ -71,7 +71,7 @@ See it work before you build it. Neither version uses AI, so there is nothing to
 
 **[Open the swap-and-run notebook in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/news-tracker/run.ipynb)**
 
-1. Choose **Runtime**, then **Run all**.
+1. Choose **Runtime**, then **Run all**. If Colab warns that the notebook was not written by Google, click **Run anyway**.
 2. Change the topic, the search terms and the alert level in the boxes.
 3. Run it again. The code stays hidden.
 
