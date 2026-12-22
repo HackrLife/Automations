@@ -1,12 +1,14 @@
-# Chapter 6: First steps in n8n
+# Chapter 10: Run it by itself
 
-[Course home](../COURSE.md) · Back: [Chapter 5](05-python-doing-the-work.md) · Next: [the first use case](../news-tracker/lesson.md)
+[Course home](../COURSE.md) · Back: [Chapter 9](09-data-from-the-web.md) · Next: [the final test](final-test.md)
 
-**Time:** 60 minutes · **You need:** n8n. The [self-hosted Community Edition](https://docs.n8n.io/hosting/) is free, and n8n Cloud has a free trial
+**Time:** 75 minutes · **You need:** n8n. The [self-hosted Community Edition](https://docs.n8n.io/hosting/) is free, and n8n Cloud has a free trial
 
 ## Start here
 
-n8n runs the same kind of pipeline as chapter 5, and you don't write any code. You put boxes on a canvas and join them with lines. It can also do what a notebook can't: run at 7 every morning while you sleep, and log in to apps such as Gmail and Slack.
+Your pipelines work, and you still have to press the button. This chapter gives that job to a tool called **n8n**. You say it "n-eight-n".
+
+It runs the same kind of pipeline as chapter 6, and you don't write any code. You put boxes on a canvas and join them with lines. It can also do what a notebook can't: run at 7 every morning while you sleep, and log in to apps such as Gmail and Slack.
 
 You need nothing but an n8n you can open. There are no keys or logins in this chapter.
 
@@ -577,7 +579,7 @@ Same four boxes. Three things change:
 
 ### What was the same each time?
 
-Facts, question, result. In chapter 5 you wrote `row["paid"]`. Here it is `{{ $json.paid }}`, and both mean "the paid value of this row".
+Facts, question, result. In chapter 6 you wrote `row["paid"]`. Here it is `{{ $json.paid }}`, and both mean "the paid value of this row".
 
 ### Example 4: you fill the gap
 
@@ -595,7 +597,7 @@ Now open **4. The library book**, change `returned` to `yes` and run it again. Y
 
 ### Five words
 
-| Word | Means | In chapter 5 |
+| Word | Means | In chapter 6 |
 | --- | --- | --- |
 | **Workflow** | The whole canvas, one automation | The whole cell |
 | **Node** | One box that does one job | One step: read, pick or save |
@@ -605,7 +607,7 @@ Now open **4. The library book**, change `returned` to `yes` and run it again. Y
 
 ### Items are the key to everything
 
-Data moves along the lines as a list of items. **Most nodes run once for every item.** Send nine orders into a node that writes an email and you get nine emails. You don't need the `for` from chapter 5, because it is built in.
+Data moves along the lines as a list of items. **Most nodes run once for every item.** Send nine orders into a node that writes an email and you get nine emails. You don't need the `for` from chapter 6, because it is built in.
 
 This surprises everybody once. If you ever get forty Slack messages when you expected one, forty items went in.
 
@@ -637,6 +639,24 @@ You can also drag a value from the left-hand panel into a box, and n8n writes th
 | Code | Run a piece of code. In this course it is always written for you |
 | Google Sheets, Gmail, Slack | Work in those apps |
 
+### Put it on a timer
+
+A pipeline that runs by itself needs a different first box. **Schedule Trigger** is a clock. Here is the same clock for our three stories:
+
+| Story | Trigger interval | Other settings |
+| --- | --- | --- |
+| Unpaid orders, every Monday at 9 | Weeks | Monday, 9am, minute 0 |
+| Expenses, on the first of the month at 8 | Months | Day 1, 8am, minute 0 |
+| Bookings, every day at 4 | Days | 4pm, minute 0 |
+
+Three things to know before you trust it:
+
+1. **The clock only works when the workflow is switched on.** The button at the top right says **Publish** in newer versions of n8n, and it is an **Active** switch in older ones.
+2. **It uses the time zone in the workflow's settings.** Open the settings from the three dots at the top and check that it is yours.
+3. **n8n has to be running.** n8n Cloud always is. If it is on your own laptop and the lid is closed, nothing happens.
+
+To see what happened while you were asleep, open the **Executions** tab. Each run is there, with a green or red mark.
+
 ### Credentials stay separate
 
 A credential is a saved login. You create it once, and nodes point to it. A workflow file never contains your logins, which is why you can share a file safely and why you have to pick your own when you import one.
@@ -647,7 +667,236 @@ Every workflow can be saved as JSON. That gives you the quickest way to get one:
 
 ## Practice
 
-### Run one without building anything
+### 1. A real pipeline on a timer
+
+This is the pipeline you finished in chapter 9, as boxes. It gets the orders from the web, picks the unpaid ones and writes the reminders. Paste it into a new workflow and press run.
+
+<details>
+<summary><b>Show the workflow JSON to copy</b></summary>
+
+<!-- insert file: morning-reminders.json -->
+```json
+{
+  "name": "Every morning, list who has not paid",
+  "nodes": [
+    {
+      "name": "Every morning at 8",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Click to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "READ the orders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        240,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://raw.githubusercontent.com/HackrLife/Automations/main/foundations/data/orders.json",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "retryOnFail": true
+    },
+    {
+      "name": "Open the wrapper",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        480,
+        100
+      ],
+      "parameters": {
+        "fieldToSplitOut": "orders",
+        "options": {}
+      }
+    },
+    {
+      "name": "PICK: not paid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        720,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "question",
+              "leftValue": "={{ $json.paid }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "no"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "ADD the reminder",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "reminder",
+              "name": "reminder",
+              "value": "={{ $json.customer }} owes ${{ $json.quantity * $json.unit_price }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Every morning at 8": {
+      "main": [
+        [
+          {
+            "node": "READ the orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Click to run": {
+      "main": [
+        [
+          {
+            "node": "READ the orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "READ the orders": {
+      "main": [
+        [
+          {
+            "node": "Open the wrapper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open the wrapper": {
+      "main": [
+        [
+          {
+            "node": "PICK: not paid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PICK: not paid?": {
+      "main": [
+        [
+          {
+            "node": "ADD the reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
+```
+<!-- end -->
+</details>
+
+| Box | Chapter 9 | What it does |
+| --- | --- | --- |
+| Every morning at 8, Click to run | You, pressing run | Two ways to start |
+| READ the orders | `read_web(address)` | Gets the data from the web |
+| Open the wrapper | `answer["orders"]` | Turns the list into one item for each order |
+| PICK: not paid? | `if row["paid"] == "no":` | Asks the question |
+| ADD the reminder | `row["reminder"] = f"..."` | Writes the sentence |
+
+Open the last box. You should see three reminders: The Daily Grind owes $222, Mina's Bakery owes $84 and Harbour Kiosk owes $105.
+
+**Now make it work for expenses.** Change four things:
+
+1. In **READ the orders**, change `orders.json` at the end of the address to `expenses.json`.
+2. In **Open the wrapper**, change `orders` to `expenses`.
+3. In **PICK**, change `paid` to `claimed`.
+4. In **ADD**, make the sentence `Please claim ${{ $json.amount }} for {{ $json.item }}`.
+
+You should get three lines. **Then do it for bookings** by yourself.
+
+<details>
+<summary>See the answer for bookings</summary>
+
+1. `bookings.json`
+2. `bookings`
+3. `confirmed`
+4. `Hi {{ $json.client }}, is your {{ $json.service }} on {{ $json.date }} still on?`
+
+You should get two messages, for Priya and Aisha.
+</details>
+
+### 2. Clean a messy list
 
 This workflow cleans the messy orders from chapter 3. It uses no accounts, no keys and no AI, so running it costs nothing on a self-hosted n8n. On n8n Cloud each run counts as one execution.
 
@@ -844,7 +1093,7 @@ This workflow cleans the messy orders from chapter 3. It uses no accounts, no ke
 
 These are the same 9 and 8 that the notebook found.
 
-### Read it, node by node
+### 3. Read it, node by node
 
 | Node | What it does |
 | --- | --- |
@@ -856,7 +1105,7 @@ These are the same 9 and 8 that the notebook found.
 
 Open **Clean each order**. It holds some code in JavaScript, another language. You don't need to read it. It does the keep, fix or flag job from chapter 3.
 
-### Change it
+### 4. Change it
 
 Open **Paste your orders here**, delete the minus sign from order 1007 and run it again. Ready to use now has 10 items.
 
@@ -892,9 +1141,15 @@ The later one fetches a value from it by its old name, as in `$('Clean each orde
 An If node that checks whether `{{ $json.paid }}` is equal to `no`.
 </details>
 
+<details>
+<summary>6. You set a timer for 8 in the morning and nothing ran. Name two things to check.</summary>
+
+Is the workflow switched on? Is the time zone yours? If n8n is on your own computer, was the computer on?
+</details>
+
 ## Practice work
 
-Extend the cleaning workflow so that it writes the reminders from chapter 5.
+Extend the cleaning workflow so that it writes the reminders from chapter 6.
 
 1. After **Ready to use**, add an **If** node that keeps orders where `paid` is `no`.
 2. On its true output, add **Edit Fields** with a text field called `reminder`.
@@ -910,6 +1165,14 @@ Extend the cleaning workflow so that it writes the reminders from chapter 5.
 You should get three reminders: The Daily Grind owes $222, Station Cafe owes $42 and Harbour Kiosk owes $105. Together that is $369, which matches chapter 3.
 </details>
 
-**You have done it well if** your three amounts add up to $369.
+**Then do your own.** Take the plan you wrote in chapter 4.
 
-You now have everything you need. [Start the first use case](../news-tracker/lesson.md).
+1. Start from the workflow in practice 1.
+2. Open **READ the orders** and look at what comes out. For your own data, replace the first three boxes with **Edit Fields** and type in one of your rows.
+3. Change the question and the sentence.
+4. Run it by hand until it is right.
+5. Add a **Schedule Trigger** with the time from question 5 of your plan. Leave the workflow switched off until you want it to run.
+
+**You have done it well if** the three amounts add up to $369, and your own workflow gives the answer you worked out by hand in chapter 4.
+
+That is all ten chapters. Take the [final test](final-test.md).

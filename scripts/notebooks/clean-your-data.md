@@ -86,4 +86,4 @@ else:
     print("\nSaved as clean.csv and to_check.csv. Open the folder icon on the left to download them.")
 ```
 
-Want to know how it works? Learn to write a small pipeline of your own in [chapter 5](https://github.com/HackrLife/Automations/blob/main/foundations/05-python-doing-the-work.md).
+Want to know how it works? Learn to write a small pipeline of your own in [chapter 6](https://github.com/HackrLife/Automations/blob/main/foundations/06-first-pipeline.md).

@@ -1,6 +1,6 @@
 # Use case 1: track the news on any topic
 
-[Course home](../COURSE.md) · Back: [Chapter 6](../foundations/06-n8n-first-steps.md) · [Exercise](exercise/README.md)
+[Course home](../COURSE.md) · Back: [Chapter 10](../foundations/10-n8n-run-it-by-itself.md) · [Exercise](exercise/README.md)
 
 **Level:** beginner · **Time:** about 2 hours for everything, 5 minutes to run it
 
@@ -495,9 +495,9 @@ Keep keys out of your files. In n8n they go into credentials. In Python they go 
 
 ## Write the commands
 
-**You don't have to be able to write this code to use it.** It is longer than anything in chapter 5, and it does the same three steps:
+**You don't have to be able to write this code to use it.** It is longer than anything in chapter 6, and it does the same three steps:
 
-| Chapter 5 | Here | The part that does it |
+| Chapter 6 | Here | The part that does it |
 | --- | --- | --- |
 | **Read** a file | Read the news from Google | `fetch_feed`, `pull_headlines` |
 | **Pick** the rows | Score the headlines and ask if the score is 7 or more | `score_by_words` or `ask_model` |
@@ -579,7 +579,7 @@ def pull_headlines(feed_xml, limit=MAX_HEADLINES):
 | `[5:16]` | Keeps characters 5 to 15 of the date, which is `21 Dec 2026` |
 | `lines.append(...)` | Adds the finished line to the list |
 
-This is the pattern from chapter 5: start with an empty list, go through the rows, add to it.
+This is the pattern from chapter 6: start with an empty list, go through the rows, add to it.
 
 ### Score it for free
 
@@ -1495,7 +1495,7 @@ You could type these values straight into the later nodes, and it would work. Yo
 
 Google News offers its search results as RSS, a format made for programs to read. This node asks for that page.
 
-The interesting part is the value of `q`. It is an expression, like the ones in [chapter 6](../foundations/06-n8n-first-steps.md), and it does the work of `build_feed_url`:
+The interesting part is the value of `q`. It is an expression, like the ones in [chapter 10](../foundations/10-n8n-run-it-by-itself.md), and it does the work of `build_feed_url`:
 
 ```js
 $json.search_queries.split(",").map(s => "(" + s.trim() + ")").join(" OR ")

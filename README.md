@@ -6,7 +6,7 @@ Each automation also runs on my own n8n under the same name, and has a full step
 
 ## Learn with it
 
-This repo is also a free course for people who have never coded. It starts with what data is and how to clean it, teaches enough Python and n8n to follow along, then builds real use cases. Every chapter has theory, practice, a test and practice work.
+This repo is also a free course for people who have never coded. Ten short chapters start with what data is and end with a pipeline that runs by itself. Real use cases come next. Every chapter has theory, practice, a test and practice work.
 
 **[Start the course](COURSE.md)**
 
@@ -46,7 +46,7 @@ Every automation is listed in a feed that updates itself whenever a workflow cha
   free-workflow.json    a free n8n version that needs no logins
   notebook.ipynb        the same automation in Python
   exercise/             a task with solutions in n8n and Python
-foundations/            the first six chapters: data, Python and n8n
+foundations/            ten chapters and a final test: data, Python and n8n
 COURSE.md               the course home page
 FORMAT.md               the format every lesson follows
 scripts/

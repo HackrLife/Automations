@@ -1,8 +1,8 @@
-# Chapter 4: First steps in Python
+# Chapter 5: First steps in Python
 
-[Course home](../COURSE.md) · Back: [Chapter 3](03-cleaning-data.md) · Next: [Chapter 5, your first data pipeline](05-python-doing-the-work.md)
+[Course home](../COURSE.md) · Back: [Chapter 4](04-plan-a-pipeline.md) · Next: [Chapter 6, your first data pipeline](06-first-pipeline.md)
 
-**[Open this chapter as a notebook in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/04-python-first-steps.ipynb)** and work through it there. You can run every example, and it marks your answers.
+**[Open this chapter as a notebook in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/05-python-first-steps.ipynb)** and work through it there. You can run every example, and it marks your answers.
 
 **Time:** 45 minutes · **You need:** a browser and a Google account. There is nothing to install
 

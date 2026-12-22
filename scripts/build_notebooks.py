@@ -6,6 +6,7 @@ Usage: python scripts/build_notebooks.py           builds every notebook and fil
 Chapters: any foundations/*.md that contains ```python blocks becomes a notebook of the same name.
   ```python            an example. A ```text block straight after it holds the real output
   ```python exercise   the learner fills this in
+  ```python live       an example whose answer changes. The build doesn't run it
   ```python solution   an answer. The build runs it and makes sure the checks accept it
   <!-- setup ... -->   hidden code that runs first in the notebook
   <!-- check ... -->   hidden code that marks the exercise above it
@@ -63,6 +64,8 @@ def examples(text, folder):
                 result = run(match["hcode"], space)
                 assert "not yet" in result, f"this passes before the learner has done anything: {result}"
             return match[0]
+        if (kind or "").strip() == "live":
+            return match[0]
         if (kind or "").strip() == "solution":
             result = run(code, space) + run(last_check["code"], space)
             assert "not yet" not in result and "correct" in result, f"the solution is marked wrong: {result}"
@@ -118,6 +121,8 @@ def chapter_notebook(text, folder):
             cells.append(code_cell(match["hcode"], title))
         else:
             cells.append(code_cell(match["code"]))
+            if match["kind"].strip() == "live":
+                cells[-1].metadata["tags"] = ["skip-execution"]
     if text[at:].strip():
         cells.append(nf.v4.new_markdown_cell(absolute(text[at:].strip(), folder)))
     with tempfile.TemporaryDirectory() as empty:
@@ -166,7 +171,7 @@ def main(check):
                 path.write_text(new, encoding="utf-8")
 
     folder = ROOT / "foundations"
-    for chapter in sorted(folder.glob("0*.md")):
+    for chapter in sorted(folder.glob("[01]*.md")):
         text = filled_text(chapter.read_text(encoding="utf-8"), folder, script=folder / "clean_data.py")
         for section in ("## Copy these three first", "### Example 1", "### Example 2", "### Example 3", "### Example 4", "## Theory", "## Practice\n", "## Test yourself", "## Practice work"):
             assert section in text, f"{chapter.name} has no section called {section.strip('# ')}"

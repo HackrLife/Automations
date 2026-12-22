@@ -1,6 +1,6 @@
 # Chapter 3: Cleaning data
 
-[Course home](../COURSE.md) · Back: [Chapter 2](02-looking-after-data.md) · Next: [Chapter 4, first steps in Python](04-python-first-steps.md)
+[Course home](../COURSE.md) · Back: [Chapter 2](02-looking-after-data.md) · Next: [Chapter 4, plan a pipeline](04-plan-a-pipeline.md)
 
 **Time:** 50 minutes · **You need:** a browser. No code in this chapter
 
@@ -214,4 +214,4 @@ Use the `mydata_raw.csv` you made in chapter 2.
 
 **You have done it well if** the notebook finds everything you planted. If it misses something, look at your rules first: a limit you never set can't be broken.
 
-The same cleaner is ready for n8n too. You will meet it in [chapter 6](06-n8n-first-steps.md).
+The same cleaner is ready for n8n too. You will meet it in [chapter 10](10-n8n-run-it-by-itself.md).

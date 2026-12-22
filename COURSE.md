@@ -10,7 +10,7 @@ You learn by copying first, the way you learn to cook.
 2. **Finish one.** A fourth example with gaps to fill.
 3. **Learn the words.** The explanation comes once you have already done it.
 4. **Practise and test yourself.** Every question has an answer to open.
-5. **Do your own.** You pick one table from your own life in chapter 1 and carry it all the way to chapter 6.
+5. **Do your own.** You pick one table from your own life in chapter 1 and use it again and again.
 
 ## Two ways to use it
 
@@ -29,16 +29,22 @@ Neither one uses AI, so there are no keys and no credits to spend. You also don'
 | --- | --- | --- |
 | 1. [What data is](foundations/01-what-is-data.md) | Turn a sentence into a table and into JSON | 40 min |
 | 2. [Looking after data](foundations/02-looking-after-data.md) | Turn messy notes into a sheet a program can use | 40 min |
-| 3. [Cleaning data](foundations/03-cleaning-data.md) | Decide what to keep, fix or flag in a messy file | 50 min |
-| 4. [First steps in Python](foundations/04-python-first-steps.md) | Use four small skills to do a sum, tidy text and write a sentence | 45 min |
-| 5. [Your first data pipeline](foundations/05-python-doing-the-work.md) | Read a file, pick the rows you want and save a new one | 60 min |
-| 6. [First steps in n8n](foundations/06-n8n-first-steps.md) | Build the same pipeline by joining boxes, with no code | 60 min |
+| 3. [Cleaning data](foundations/03-cleaning-data.md) | Decide what to keep, fix or flag | 50 min |
+| 4. [Plan a pipeline on paper](foundations/04-plan-a-pipeline.md) | Turn "I want" into five clear answers, and do it by hand | 35 min |
+| 5. [First steps in Python](foundations/05-python-first-steps.md) | Use four small skills to do a sum, tidy text and write a sentence | 45 min |
+| 6. [Your first data pipeline](foundations/06-first-pipeline.md) | Read a file, pick the rows you want and save a new one | 60 min |
+| 7. [Clean a whole file](foundations/07-clean-a-whole-file.md) | Fix what is safe, flag the rest and count both | 60 min |
+| 8. [Add it up](foundations/08-add-it-up.md) | Turn hundreds of rows into one small answer | 50 min |
+| 9. [Get data from the web](foundations/09-data-from-the-web.md) | Use fresh data, and cope when a website is down | 50 min |
+| 10. [Run it by itself](foundations/10-n8n-run-it-by-itself.md) | Build it in n8n with no code, and put it on a timer | 75 min |
 
-Chapters 4 and 5 are also notebooks that mark your answers and give you a hint. Keep the [Python cheat sheet](foundations/python-cheatsheet.txt) beside you.
+Then take the **[final test](foundations/final-test.md)**: 20 questions and one project.
+
+Chapters 5 to 9 are also notebooks that mark your answers and give you a hint. Keep the [Python cheat sheet](foundations/python-cheatsheet.txt) beside you.
 
 **Free tool from this part:** [clean your own data](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/clean-your-data.ipynb), with no code.
 
-**Short of time?** Read chapters 1 and 3, then chapter 6 for n8n or chapters 4 and 5 for Python.
+**Only want n8n?** Do chapters 1 to 4, then chapter 10. **Only want Python?** Do chapters 1 to 9.
 
 ## Part 2: Use cases
 
@@ -67,6 +73,11 @@ Then comes a test, and practice work with solutions.
 | 8 | Chase overdue invoices | Rules first, drafts a person sends | Coming · [Tutorial](https://www.hackrlife.com/p/invoice-chaser-agent-n8n) |
 | 9 | Follow up on quiet quotes | Choosing between a call and an email | Coming · [Tutorial](https://www.hackrlife.com/p/quote-follow-up-agent-n8n) |
 | 10 | Reorder low stock | Grouping rows, checking what AI wrote | Coming · [Tutorial](https://www.hackrlife.com/p/stock-reorder-agent-n8n) |
+| 11 | Sort support emails by what they need | Sorting text into groups | Coming |
+| 12 | Sort website enquiries | Rules and AI together | Coming |
+| 13 | Draft replies to reviews | Writing in a set tone | Coming |
+| 14 | Turn meeting notes into tasks | Getting several rows from one text | Coming |
+| 15 | Score new leads | Points and a cut-off | Coming |
 
 ## What it costs
 

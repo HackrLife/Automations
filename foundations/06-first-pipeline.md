@@ -1,14 +1,14 @@
-# Chapter 5: Your first data pipeline
+# Chapter 6: Your first data pipeline
 
-[Course home](../COURSE.md) · Back: [Chapter 4](04-python-first-steps.md) · Next: [Chapter 6, first steps in n8n](06-n8n-first-steps.md)
+[Course home](../COURSE.md) · Back: [Chapter 5](05-python-first-steps.md) · Next: [Chapter 7, clean a whole file](07-clean-a-whole-file.md)
 
-**[Open this chapter as a notebook in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/05-python-doing-the-work.ipynb)** and work through it there.
+**[Open this chapter as a notebook in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/06-first-pipeline.ipynb)** and work through it there.
 
 **Time:** 60 minutes · **You need:** a browser and a Google account
 
 ## Start here
 
-A data pipeline sounds grand. It means three steps:
+In chapter 4 you were the computer. Now the computer does it. The three steps are the same:
 
 1. **Read** a file.
 2. **Pick** or change the rows you care about.
@@ -361,6 +361,8 @@ Not a haircut: Aisha
 
 One `=` gives a fact a name. Two `==` ask a question. Everybody mixes them up at first.
 
+The line under the `if` is pushed in again, to eight spaces, because it belongs to the `if`.
+
 The second example uses `float()` because the amount came from a file as text.
 
 ### Part 4: keep a running total
@@ -595,24 +597,15 @@ print(len(rows), "rows in,", len(picked), "rows out")
 ```
 </details>
 
-**Then do your own.** Take the table you have kept since chapter 1.
+**Then do your own.** Take your table from chapter 1 and your plan from chapter 4.
 
 1. Save it as a CSV file. In Google Sheets, that is File, Download, Comma-separated values.
 2. In Colab, click the folder on the left and drag your file in.
 3. Copy example 1 and change the three things: the file to read, the question to ask and the file to save.
-4. Run it, open the new file and check that the count is right.
+4. Run it, open the new file and check that the count matches the one in your plan.
 
 If your file is messy, put it through the [cleaning notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/clean-your-data.ipynb) first.
 
 **You have done it well if** rows in and rows out are the numbers you expected before you ran it.
 
-## You can use code you can't write
-
-The scripts in the use cases are longer than this one, and you don't have to be able to write them. They are the same three steps, and the values you change sit at the top. When you look inside, you will meet two things you haven't used:
-
-| You will see | It means |
-| --- | --- |
-| `def clean_price(text):` | Here is a job, and its name is `clean_price`. Later lines use the name to run it |
-| `try:` and `except:` | Try this. If it fails, do that instead of stopping |
-
-Recognising them is enough. Keep the [cheat sheet](python-cheatsheet.txt) open beside you.
+Next you will clean a messy file with the same three steps. Keep the [cheat sheet](python-cheatsheet.txt) open beside you.

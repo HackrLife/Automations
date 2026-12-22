@@ -27,6 +27,7 @@ The theory that follows uses the same three stories for every new idea. The lear
 
 Write for someone who has never coded:
 
+- Plain words and short sentences. If a ten-year-old would ask what a word means, explain it or use another.
 - One new idea at a time, and use it before adding another.
 - Show the code, then its real output, then say it aloud in words.
 - Give three examples of each new idea, using the order, the expense and the booking.
