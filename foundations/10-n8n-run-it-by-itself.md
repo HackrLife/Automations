@@ -874,7 +874,7 @@ This is the pipeline you finished in chapter 9, as boxes. It gets the orders fro
 | PICK: not paid? | `if row["paid"] == "no":` | Asks the question |
 | ADD the reminder | `row["reminder"] = f"..."` | Writes the sentence |
 
-Open the last box. You should see three reminders: The Daily Grind owes $222, Mina's Bakery owes $84 and Harbour Kiosk owes $105.
+Open the last box and click **Table** on the right, so that you see every row and not only the first. You should have three reminders: The Daily Grind owes $222, Mina's Bakery owes $84 and Harbour Kiosk owes $105.
 
 **Now make it work for expenses.** Change four things:
 

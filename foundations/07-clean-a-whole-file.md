@@ -17,6 +17,8 @@ You already know every command. This chapter puts them inside a pipeline. Each o
 
 **Run the first cell.** It makes four messy practice files.
 
+If Colab says **Too many sessions**, your last notebook is still running. Click **Manage sessions**, use the bin beside the old one, and try again.
+
 <!-- setup
 FILES = {
     "messy_orders.csv": """customer,product,quantity,unit_price,paid

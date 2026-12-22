@@ -14,6 +14,8 @@ You could do it with pen and paper. Write the name of each coffee, go down the l
 
 **Run the first cell.** It makes four clean practice files.
 
+If Colab says **Too many sessions**, your last notebook is still running. Click **Manage sessions**, use the bin beside the old one, and try again.
+
 <!-- setup
 FILES = {
     "orders.csv": """customer,product,total

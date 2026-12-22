@@ -16,6 +16,8 @@ Only the **read** step changes in this chapter. Everything after it is what you 
 
 Run this cell first.
 
+If Colab says **Too many sessions**, your last notebook is still running. Click **Manage sessions**, use the bin beside the old one, and try again.
+
 <!-- setup
 def check(name, test, hint):
     try:
@@ -313,7 +315,7 @@ for holiday in answer:
     print(holiday["date"], holiday["name"])
 ```
 
-This one has no wrapper. The rows come straight away. Change `AU` to `IN`, `SG` or `GB` for another country.
+This one has no wrapper. The rows come straight away. Some of these days are holidays in only one state, so check before you plan around one. Change `AU` to `NZ`, `SG` or `GB` for another country. It doesn't cover every country. If yours is missing, you will see an error, and that is what `try` is for.
 
 **2. The expense.** You paid 3,000 yen for a taxi in Tokyo. How much is that in Australian dollars?
 
