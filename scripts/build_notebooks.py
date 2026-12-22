@@ -104,6 +104,14 @@ def finish(cells, cwd):
     NotebookClient(book, timeout=120, resources={"metadata": {"path": str(cwd)}}).execute()
     for cell in book.cells:
         cell.metadata.pop("execution", None)
+        joined = []
+        for output in cell.get("outputs", []):
+            if joined and output.output_type == "stream" == joined[-1].output_type and output.name == joined[-1].name:
+                joined[-1].text += output.text
+            else:
+                joined.append(output)
+        if cell.cell_type == "code":
+            cell.outputs = joined
     return nf.writes(book) + "\n"
 
 
