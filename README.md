@@ -13,7 +13,7 @@ This repo is also a free course. Each lesson builds one automation in n8n and ag
 <!-- automations:start -->
 | Automation | What it does | Apps | Version | Lesson | Tutorial | Download |
 | --- | --- | --- | --- | --- | --- | --- |
-| [News Tracker](news-tracker/) | Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns. | Schedule Trigger, HTTP Request, Code, Basic LLM Chain, OpenAI, If, Slack | 1.0.0 | [Lesson](news-tracker/lesson.md) | [Tutorial](https://www.hackrlife.com/p/news-tracker-n8n) | [workflow.json](https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json) |
+| [News Tracker](news-tracker/) | Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns. | Schedule Trigger, HTTP Request, Code, Basic LLM Chain, Google Gemini, If, Slack | 1.1.0 | [Lesson](news-tracker/lesson.md) | [Tutorial](https://www.hackrlife.com/p/news-tracker-n8n) | [workflow.json](https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json) |
 <!-- automations:end -->
 
 ## Import one into n8n

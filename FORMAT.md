@@ -32,6 +32,7 @@ News Tracker is the model. Copy its folder, change the contents, and run the che
 
 - Both versions take the same steps and give the same result on the same input.
 - The practice run needs no accounts, sends nothing and spends nothing.
+- Where a step needs an AI model, use Gemini.
 - Practice data is invented and says so.
 - Claims about time, cost or results come from a test. Leave out anything untested.
 - No keys, personal details or unfinished notes in any file.

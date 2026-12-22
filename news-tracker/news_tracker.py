@@ -5,7 +5,7 @@ The Python twin of workflow.json. Needs Python 3.9 or later and nothing else.
   python news_tracker.py            practice run on the sample files, no accounts needed
   python news_tracker.py --live     real news, a real model and a real Slack message
 
-A live run reads two environment variables: OPENAI_API_KEY and SLACK_WEBHOOK_URL.
+A live run reads two environment variables: GEMINI_API_KEY and SLACK_WEBHOOK_URL.
 """
 import json
 import os
@@ -22,7 +22,7 @@ SETTINGS = {
     "search_queries": "NAND flash pricing 2026, SSD supply shortage, memory supercycle, AI storage demand",
     "companies": "SNDK, MU, WDC, STX, POET",
 }
-MODEL = "gpt-6-luna"
+MODEL = "gemini-3.5-flash-lite"
 ALERT_AT = 7
 MAX_HEADLINES = 25
 
@@ -49,18 +49,18 @@ def pull_headlines(feed_xml, limit=MAX_HEADLINES):
     return lines
 
 
-def build_messages(topic, headlines):
-    system = (
+def build_prompt(topic, headlines):
+    instructions = (
         f"You are an analyst who covers {topic}. Analyze these headlines for: "
         "1) Pricing trends (bullish/bearish), 2) Supply-demand signals, "
         "3) Key company moves, 4) Investment implications. Return a brief JSON summary "
         "with 'sentiment' (1-10), 'key_signal', and 'action_item'."
     )
-    user = f"Analyze these headlines about {topic}:\n\n" + "\n".join(headlines)
-    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    question = f"Analyze these headlines about {topic}:\n\n" + "\n".join(headlines)
+    return instructions, question
 
 
-def ask_model(messages, api_key, model=MODEL):
+def ask_model(instructions, question, api_key, model=MODEL):
     schema = {
         "type": "object",
         "properties": {
@@ -69,23 +69,28 @@ def ask_model(messages, api_key, model=MODEL):
             "action_item": {"type": "string"},
         },
         "required": ["sentiment", "key_signal", "action_item"],
-        "additionalProperties": False,
     }
     body = {
         "model": model,
-        "messages": messages,
-        "response_format": {
-            "type": "json_schema",
-            "json_schema": {"name": "news_mood", "strict": True, "schema": schema},
-        },
+        "system_instruction": instructions,
+        "input": question,
+        "store": False,
+        "response_format": {"type": "text", "mime_type": "application/json", "schema": schema},
     }
     request = urllib.request.Request(
-        "https://api.openai.com/v1/chat/completions",
+        "https://generativelanguage.googleapis.com/v1beta/interactions",
         data=json.dumps(body).encode("utf-8"),
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
     )
     with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response)["choices"][0]["message"]["content"]
+        return answer_text(json.load(response))
+
+
+def answer_text(response):
+    for step in response["steps"]:
+        if step["type"] == "model_output":
+            return "".join(part.get("text", "") for part in step["content"])
+    raise RuntimeError("The model sent no answer")
 
 
 def read_reply(reply_text):
@@ -128,7 +133,7 @@ def post_to_slack(text, webhook_url):
 
 def run(live=False, settings=SETTINGS, sample_reply="alert"):
     if live:
-        api_key, webhook = os.environ["OPENAI_API_KEY"], os.environ["SLACK_WEBHOOK_URL"]
+        api_key, webhook = os.environ["GEMINI_API_KEY"], os.environ["SLACK_WEBHOOK_URL"]
         feed = fetch_feed(build_feed_url(settings["search_queries"]))
     else:
         feed = (HERE / "sample" / "feed.xml").read_text(encoding="utf-8")
@@ -136,7 +141,7 @@ def run(live=False, settings=SETTINGS, sample_reply="alert"):
     if not headlines:
         raise RuntimeError("The feed has no headlines. Try broader search terms.")
     if live:
-        reply = ask_model(build_messages(settings["topic"], headlines), api_key)
+        reply = ask_model(*build_prompt(settings["topic"], headlines), api_key)
     else:
         replies = json.loads((HERE / "sample" / "model_replies.json").read_text(encoding="utf-8"))
         reply = json.dumps(replies[sample_reply])

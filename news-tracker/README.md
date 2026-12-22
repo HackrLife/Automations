@@ -24,20 +24,20 @@ Point it at a market you invest in, a sector you sell into, a set of competitors
 | 7 | Post a Slack alert | Slack | Score, signal, action and companies |
 | 8 | Post a Slack update | Slack | Score and signal only |
 
-The chain in step 5 uses an OpenAI chat model and a Structured Output Parser, so the score arrives as a real number the If node can check.
+The chain in step 5 uses a Google Gemini chat model and a Structured Output Parser, so the score arrives as a real number the If node can check.
 
 ## What you need
 
 - n8n, cloud or self-hosted
-- An OpenAI API key. Any current small model works; the file uses `gpt-6-luna`
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey). The file uses `gemini-3.5-flash-lite`
 - A Slack workspace with a channel for the messages, and the bot invited to it
 
-Two runs a day use about 60 n8n executions a month. Twenty-five headlines and the instructions come to roughly a thousand tokens a run.
+Two runs a day use about 60 n8n executions a month. In the test run, 25 headlines and the instructions came to about 1,400 tokens in and 150 out.
 
 ## Set it up
 
 1. Import `workflow.json` into a blank workflow.
-2. In **OpenAI Chat Model**, pick your OpenAI credential.
+2. In **Gemini Chat Model**, pick your Gemini credential.
 3. In both Slack nodes, pick your Slack credential and change `#news-alerts` to your channel.
 4. In **Set the topic, search terms and companies**, set your own values:
 
@@ -51,14 +51,11 @@ Two runs a day use about 60 n8n executions a month. Twenty-five headlines and th
 
 ## Tested
 
-Run on live news on 29 November 2026 with the worked example, with no sample data at any step. Google News returned 25 headlines, the model scored the mood at 7, and the alert arrived in Slack in about five seconds:
+Run with Gemini on live news with the worked example, up to and including the score. Google News returned 25 headlines and the model scored the mood at 6.5:
 
-> 📈 **News alert: memory and storage chips**
-> Sentiment: 7/10
-> Key Signal: Memory outlook is split: AI server and HBM demand keeps DRAM supply tight and supports pricing, while consumer weakness and NAND supply growth point to softer NAND prices and easing constraints into 2027.
-> Companies: SNDK, MU, WDC, STX, POET
+> Key signal: The memory market is experiencing a severe structural divergence: AI-driven DRAM and HBM are in a prolonged supercycle with rising prices and tight supply, whereas consumer and Chinese cloud demand weakness is causing NAND flash pricing to correct sharply by up to 20%.
 
-An earlier run the same morning scored 6.5 and posted the quiet update instead.
+That is below 7, so it takes the quiet route. The Slack nodes have not changed since version 1.0.0, which posted to a live channel. The Python version sends the same instructions, and its request scored the same headlines at 6.5 too.
 
 ## Change it
 
@@ -72,4 +69,5 @@ The scores are a model's reading of headlines, not research, and nothing here is
 
 ## Changelog
 
+- **1.1.0** (22 December 2026): now uses Gemini. Added the lesson, the Python version and the exercise.
 - **1.0.0** (29 November 2026): rebuilt from the 7 January 2026 version, made general, fixed and tested. The original JSON had a broken feed address, sent raw XML to the model and never parsed the score.

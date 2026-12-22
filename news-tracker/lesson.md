@@ -22,9 +22,11 @@ You can build it in n8n, in Python, or in both. The two versions take the same s
 | | n8n version | Python version |
 | --- | --- | --- |
 | To practise | n8n, cloud or self-hosted, plus the two accounts below | Python 3.9 or later. No accounts |
-| To run it for real | An OpenAI API key and a Slack login | An OpenAI API key and a Slack incoming webhook |
+| To run it for real | A Gemini API key and a Slack login | A Gemini API key and a Slack incoming webhook |
 
 The Python version comes with a practice feed and practice model replies, so you can finish the whole lesson before you sign up for anything. The headlines in the practice feed are invented.
+
+You create a Gemini key in [Google AI Studio](https://aistudio.google.com/apikey). The lesson uses Gemini 3.5 Flash-Lite, a small, fast model that suits short jobs like this one.
 
 ## The flow at a glance
 
@@ -45,13 +47,13 @@ flowchart LR
 | 2 | Set the topic, search terms and companies | `SETTINGS` |
 | 3 | Fetch the Google News feed | `build_feed_url`, `fetch_feed` |
 | 4 | Pull out the latest headlines | `pull_headlines` |
-| 5 | Analyse the headlines with AI | `build_messages`, `ask_model`, `read_reply` |
+| 5 | Analyse the headlines with AI | `build_prompt`, `ask_model`, `read_reply` |
 | 6 | Is sentiment 7 or higher? | the `if` in `write_message` |
 | 7 and 8 | Post a Slack alert, Post a Slack update | `write_message`, `post_to_slack` |
 
 ## Build it in n8n
 
-**Use it as it is.** Download [`workflow.json`](workflow.json), open a blank workflow in n8n and choose Import from File. Pick your OpenAI credential in the model node and your Slack credential in both Slack nodes, change `#news-alerts` to your own channel, and click **Execute workflow**.
+**Use it as it is.** Download [`workflow.json`](workflow.json), open a blank workflow in n8n and choose Import from File. Pick your Gemini credential in the model node and your Slack credential in both Slack nodes, change `#news-alerts` to your own channel, and click **Execute workflow**.
 
 **Build it yourself.** Keep the imported copy open beside a blank workflow and add the nodes one at a time.
 
@@ -59,7 +61,7 @@ flowchart LR
 2. **Edit Fields.** Add three text fields: `topic`, `search_queries` and `companies`. Every later node reads from here, so changing the subject means changing this node alone.
 3. **HTTP Request.** Fetch `https://news.google.com/rss/search` with four query parameters: `q`, `hl`, `gl` and `ceid`. The expression in `q` splits your search terms at the commas and joins them with OR. Set the response format to Text.
 4. **Code.** Paste the script from the imported copy. It keeps the first 25 headlines with their dates and drops the links and markup.
-5. **Basic LLM Chain.** Attach an OpenAI Chat Model and a Structured Output Parser. The parser is what turns the reply into three separate fields.
+5. **Basic LLM Chain.** Attach a Google Gemini Chat Model and a Structured Output Parser. The parser is what turns the reply into three separate fields.
 6. **If.** Check whether `{{ $json.output.sentiment }}` is greater than or equal to 7.
 7. **Slack.** Connect one Slack node to the true output for the alert.
 8. **Slack.** Connect another to the false output for the update.
@@ -96,7 +98,7 @@ That is a practice run. It prints the Slack message instead of sending it.
 
 **In Python**, three things that n8n handled become your job:
 
-- **Keys.** Set `OPENAI_API_KEY` and `SLACK_WEBHOOK_URL` as environment variables. Never type them into the notebook or save them in a file you might share.
+- **Keys.** Set `GEMINI_API_KEY` and `SLACK_WEBHOOK_URL` as environment variables. Never type them into the notebook or save them in a file you might share.
 - **A timer.** On a Mac or Linux machine, a crontab line runs it at 8am and 8pm: `0 8,20 * * * cd /path/to/news-tracker && python3 news_tracker.py --live`. Cron doesn't read the variables you set in a terminal, so define both keys at the top of the crontab.
 - **Failures.** A failed run stops with an error message and sends nothing to Slack. Check the log now and then, or have the timer email you its errors.
 
@@ -106,8 +108,8 @@ That is a practice run. It prints the Slack message instead of sending it.
 | --- | --- | --- |
 | No headlines | The search terms are too narrow | Use two or three words per term |
 | `channel_not_found` in n8n | The bot is not in the channel | Type `/invite @your-bot-name` in the channel |
-| `KeyError: 'OPENAI_API_KEY'` in Python | The variable is not set in this terminal | Set it, then run again |
-| HTTP error 401 | The key is wrong or has been revoked | Make a new key |
+| `KeyError: 'GEMINI_API_KEY'` in Python | The variable is not set in this terminal | Set it, then run again |
+| HTTP error 400, 401 or 403 from Gemini | The key is wrong, or has been revoked | Make a new key in Google AI Studio |
 | `FileNotFoundError` for `feed.xml` | The notebook was opened from another folder | Open it from the `news-tracker` folder |
 | Model not found | The model has been retired | Use any current small model |
 
