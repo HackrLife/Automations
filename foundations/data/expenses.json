@@ -1,0 +1,29 @@
+{
+  "month": "November",
+  "expenses": [
+    {
+      "date": "2026-11-04",
+      "item": "Taxi to the airport",
+      "amount": 42,
+      "claimed": "no"
+    },
+    {
+      "date": "2026-11-05",
+      "item": "Team lunch",
+      "amount": 86.5,
+      "claimed": "yes"
+    },
+    {
+      "date": "2026-11-09",
+      "item": "Train ticket",
+      "amount": 18.2,
+      "claimed": "no"
+    },
+    {
+      "date": "2026-11-12",
+      "item": "Printer paper",
+      "amount": 12,
+      "claimed": "no"
+    }
+  ]
+}

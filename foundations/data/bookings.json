@@ -1,0 +1,33 @@
+{
+  "salon": "Practice Salon",
+  "bookings": [
+    {
+      "client": "Priya",
+      "service": "Haircut",
+      "date": "2026-11-06",
+      "price": 45,
+      "confirmed": "no"
+    },
+    {
+      "client": "Tom",
+      "service": "Beard trim",
+      "date": "2026-11-06",
+      "price": 25,
+      "confirmed": "yes"
+    },
+    {
+      "client": "Aisha",
+      "service": "Colour",
+      "date": "2026-11-07",
+      "price": 120,
+      "confirmed": "no"
+    },
+    {
+      "client": "Leo",
+      "service": "Haircut",
+      "date": "2026-11-07",
+      "price": 45,
+      "confirmed": "yes"
+    }
+  ]
+}

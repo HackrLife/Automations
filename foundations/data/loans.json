@@ -1,0 +1,23 @@
+{
+  "library": "Practice Library",
+  "loans": [
+    {
+      "book": "Dune",
+      "borrower": "Sam",
+      "days_late": 3,
+      "returned": "no"
+    },
+    {
+      "book": "Emma",
+      "borrower": "Grace",
+      "days_late": 0,
+      "returned": "yes"
+    },
+    {
+      "book": "Beloved",
+      "borrower": "Omar",
+      "days_late": 5,
+      "returned": "no"
+    }
+  ]
+}

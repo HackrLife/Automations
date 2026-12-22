@@ -1,0 +1,40 @@
+{
+  "shop": "Harbour Lane Coffee",
+  "orders": [
+    {
+      "customer": "The Daily Grind",
+      "product": "House Blend",
+      "quantity": 12,
+      "unit_price": 18.5,
+      "paid": "no"
+    },
+    {
+      "customer": "Corner Cup",
+      "product": "House Blend",
+      "quantity": 6,
+      "unit_price": 18.5,
+      "paid": "yes"
+    },
+    {
+      "customer": "Mina's Bakery",
+      "product": "Decaf",
+      "quantity": 4,
+      "unit_price": 21,
+      "paid": "no"
+    },
+    {
+      "customer": "Station Cafe",
+      "product": "Single Origin",
+      "quantity": 8,
+      "unit_price": 26,
+      "paid": "yes"
+    },
+    {
+      "customer": "Harbour Kiosk",
+      "product": "Decaf",
+      "quantity": 5,
+      "unit_price": 21,
+      "paid": "no"
+    }
+  ]
+}
