@@ -2,11 +2,82 @@
 
 [Course home](../COURSE.md) · Back: [Chapter 2](02-looking-after-data.md) · Next: [Chapter 4, first steps in Python](04-python-first-steps.md)
 
-**Time:** 40 minutes · **You need:** a browser. No code in this chapter
+**Time:** 50 minutes · **You need:** a browser. No code in this chapter
 
 ## Why this matters
 
 Harbour Lane Coffee wants to know how much it is owed. Someone adds up the list and gets a number. The list holds an order entered twice, a price with an extra digit and a delivery of minus five bags, so the number is wrong. Nobody can tell by looking at it, and that is the danger: bad data gives an answer just as confidently as good data.
+
+## Copy these three first
+
+Cleaning is the same small job done over and over. Look at each value and choose one of three words:
+
+- **Keep** it, because it is right.
+- **Fix** it, because there is only one thing it could mean.
+- **Flag** it, because you would have to guess. Somebody needs to check.
+
+Copy each table, including the last column.
+
+### Example 1: an order
+
+| Column | Arrived as | Keep, fix or flag? | Becomes |
+| --- | --- | --- | --- |
+| `customer` | `   Corner Cup` | Fix. Spaces at the front | `Corner Cup` |
+| `product` | `house blend` | Fix. Capitals | `House Blend` |
+| `quantity` | `6` | Keep | `6` |
+| `unit_price` | `$18.50` | Fix. Remove the $ | `18.50` |
+| `paid` | `Yes` | Fix. Small letters | `yes` |
+
+**Verdict:** ready to use.
+
+### Example 2: an expense
+
+| Column | Arrived as | Keep, fix or flag? | Becomes |
+| --- | --- | --- | --- |
+| `date` | `4 Nov 2026` | Fix. One date style | `2026-11-04` |
+| `item` | `TAXI` | Fix. Capitals | `Taxi` |
+| `amount` | `42 dollars` | Fix. Remove the word | `42` |
+| `claimed` | `n` | Fix. Write it in full | `no` |
+
+**Verdict:** ready to use.
+
+### Example 3: a booking
+
+| Column | Arrived as | Keep, fix or flag? | Becomes |
+| --- | --- | --- | --- |
+| `client` | `priya ` | Fix. Capital and a space | `Priya` |
+| `service` | `Haircut` | Keep | `Haircut` |
+| `date` | `31/11/2026` | **Flag.** November has 30 days | left as it is |
+| `price` | *(empty)* | **Flag.** We don't know | left empty |
+| `confirmed` | `no` | Keep | `no` |
+
+**Verdict:** ask Priya. Two values need a person, so the whole row goes on the "to check" list.
+
+### What was the same each time?
+
+You went through one column at a time and made one decision for each. You never guessed, and one flag was enough to hold back the whole row.
+
+### Example 4: you fill the gaps
+
+| Column | Arrived as | Keep, fix or flag? | Becomes |
+| --- | --- | --- | --- |
+| `borrower` | `  sam` | ______ | ______ |
+| `book` | `Dune` | ______ | ______ |
+| `days_late` | `-3` | ______ | ______ |
+| `returned` | `N` | ______ | ______ |
+
+<details>
+<summary>See the answer</summary>
+
+| Column | Arrived as | Keep, fix or flag? | Becomes |
+| --- | --- | --- | --- |
+| `borrower` | `  sam` | Fix. Space and a capital | `Sam` |
+| `book` | `Dune` | Keep | `Dune` |
+| `days_late` | `-3` | **Flag.** Three days early, or a slip? | left as it is |
+| `returned` | `N` | Fix. Write it in full | `no` |
+
+**Verdict:** to check.
+</details>
 
 ## Theory
 

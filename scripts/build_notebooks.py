@@ -18,6 +18,7 @@ import ast
 import contextlib
 import io
 import json
+import os
 import re
 import sys
 import tempfile
@@ -38,15 +39,19 @@ PART = re.compile(r"^```python(?P<kind>[^\n]*)\n(?P<code>.*?)^```\n(?:\n```text\
 
 
 def run(code, space):
-    screen = io.StringIO()
-    with contextlib.redirect_stdout(screen):
-        exec(code, space)
+    screen, home = io.StringIO(), os.getcwd()
+    os.chdir(space.setdefault("__folder__", os.getcwd()))
+    try:
+        with contextlib.redirect_stdout(screen):
+            exec(code, space)
+    finally:
+        os.chdir(home)
     return screen.getvalue()
 
 
-def examples(text):
-    """Runs every example in order and returns the chapter with its real output."""
-    space, last_check = {}, {}
+def examples(text, folder):
+    """Runs every example in order, in an empty folder, and returns the chapter with its real output."""
+    space, last_check = {"__folder__": folder}, {}
 
     def replace(match):
         kind, code = match["kind"], match["code"]
@@ -115,7 +120,8 @@ def chapter_notebook(text, folder):
             cells.append(code_cell(match["code"]))
     if text[at:].strip():
         cells.append(nf.v4.new_markdown_cell(absolute(text[at:].strip(), folder)))
-    return finish(cells, folder)
+    with tempfile.TemporaryDirectory() as empty:
+        return finish(cells, empty)
 
 
 def run_notebook(source, script, practice):
@@ -162,10 +168,11 @@ def main(check):
     folder = ROOT / "foundations"
     for chapter in sorted(folder.glob("0*.md")):
         text = filled_text(chapter.read_text(encoding="utf-8"), folder, script=folder / "clean_data.py")
-        for section in ("## Theory", "## Practice\n", "## Test yourself", "## Practice work"):
+        for section in ("## Copy these three first", "### Example 1", "### Example 2", "### Example 3", "### Example 4", "## Theory", "## Practice\n", "## Test yourself", "## Practice work"):
             assert section in text, f"{chapter.name} has no section called {section.strip('# ')}"
         if "```python" in text:
-            text = examples(text)
+            with tempfile.TemporaryDirectory() as empty:
+                text = examples(text, empty)
             save(chapter.with_suffix(".ipynb"), chapter_notebook(text, folder))
         save(chapter, text)
     for source, (target, script, practice) in RUN_NOTEBOOKS.items():

@@ -1,69 +1,73 @@
 PYTHON CHEAT SHEET
-Everything you need to read the scripts in this course.
+Part 1 is what you write. Part 2 is what you only need to recognise.
+
+=== PART 1: WHAT YOU WRITE ===
 
 RUN A CELL          Shift + Enter
 SHOW SOMETHING      print(total)
-A NOTE              # Python ignores this line
+A NOTE              # Python skips this line
 
-NAMES AND TYPES
-  quantity = 10                 whole number (int)
-  price = 18.50                 decimal (float)
-  name = "Corner Cup"           text (str)
-  paid = True                   yes or no (bool)
-  int("10")   float("18.50")   str(10)       change the type
+GIVE A FACT A NAME
+  quantity = 10
+  customer = "Corner Cup"          words need quotes, numbers don't
 
-TEXT
-  name.strip()                  remove spaces at both ends
-  name.lower()                  small letters
-  name.capitalize()             First letter only
-  name.replace("$", "")         swap one piece for another
-  name.split(",")               cut into a list
-  " ".join(words)               glue a list together
-  f"{name} owes ${owed:.2f}"    put values in a sentence
+TEXT INTO A NUMBER
+  float("18.50")                   everything from a file arrives as text
 
-LISTS (many things in order, counting from 0)
-  items = [10, 6, 4]
-  items[0]    items[:2]         first item, first two
-  len(items)  sum(items)        how many, total
-  items.append(12)              add one to the end
+TIDY TEXT
+  text.strip()                     remove spaces at both ends
+  text.lower()                     small letters
+  text.replace("$", "")            swap one thing for another
 
-DICTIONARIES (labelled values, one row of a table)
-  order = {"customer": "Corner Cup", "quantity": 6}
-  order["customer"]             look up a value
-  order["paid"] = "yes"         add or change a value
+PUT FACTS IN A SENTENCE
+  f"{customer} owes ${owed:.2f}"   :.2f shows two decimal places
 
-REPEAT
-  for order in orders:
-      print(order["customer"])
+THE PIPELINE: change the three lines marked with <--
 
-DECIDE
-  if score >= 7:
-      print("alert")
-  elif score <= 3:
-      print("warning")
-  else:
-      print("quiet")
+  import csv
 
-  ==  same as      !=  not the same     >=  at least     <=  at most
-  and   or   not   in
+  with open("orders.csv") as file:                              <-- file to read
+      rows = list(csv.DictReader(file))
 
-NAME A JOB
-  def order_total(order):
-      return order["quantity"] * order["unit_price"]
+  picked = []
+  for row in rows:
+      if row["paid"] == "no":                                   <-- question to ask
+          picked.append(row)
 
-  order_total(orders[0])        call it
+  with open("orders_unpaid.csv", "w", newline="") as file:      <-- file to save
+      writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+      writer.writeheader()
+      writer.writerows(picked)
 
-SURVIVE A BAD VALUE
-  try:
-      number = int(typed)
-  except ValueError:
-      print("needs checking")
+  print(len(rows), "rows in,", len(picked), "rows out")
 
-WHEN IT BREAKS
-  Read the LAST line of the error first.
-  NameError      spelling, or an earlier cell has not been run
-  SyntaxError    a missing quote, bracket or colon
-  TypeError      text and numbers mixed together
-  ValueError     text that is not a plain number
-  KeyError       that label is not in the dictionary
+QUESTIONS
+  ==  same      !=  different      >  more than      <  less than
+
+ADD UP
+  total = 0
+  for row in rows:
+      total = total + float(row["amount"])
+  print(total)
+
+ADD A COLUMN
+  row["total"] = float(row["quantity"]) * float(row["unit_price"])
+
+WHEN YOU SEE RED, READ THE LAST LINE
+  NameError          check the spelling, or run the cells above
+  SyntaxError        a missing quote, bracket or colon
+  TypeError          text and a number mixed together
+  ValueError         a $, a comma or a word inside a number
+  KeyError           that label isn't in the row. Check capitals
   IndentationError   the four spaces are missing or uneven
+  FileNotFoundError  check the file name, and that you uploaded it
+
+=== PART 2: WHAT YOU ONLY RECOGNISE ===
+
+  def order_total(row):            a job with a name, used later as order_total(row)
+      return ...                   the answer it hands back
+  try: ... except: ...             try this, and if it fails do that
+  if ... elif ... else             several questions in turn
+  items[:2]                        the first two
+  text.split(",")                  cut text into a list at every comma
+  ", ".join(items)                 glue a list into one piece of text

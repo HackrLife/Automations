@@ -1,4 +1,4 @@
-"""Clean a table of data. Chapter 3 explains the ideas and chapter 4 explains the commands.
+"""Clean a table of data. Chapter 3 explains the ideas. You can run this without being able to write it.
 
   python clean_data.py                     cleans data/orders_messy.csv
   python clean_data.py my_file.csv         cleans your own file, using the RULES below

@@ -2,6 +2,10 @@
 
 Two kinds of chapter, each with a fixed shape. The checks at the bottom enforce it.
 
+## Who it is for
+
+Someone with no experience of Python, n8n or data. Teach just enough for them to run a data pipeline, and leave the rest out. If a learner only needs to recognise something, say so and don't make them write it.
+
 ## Every chapter has four parts
 
 1. **Theory:** the idea, in plain words, with an example
@@ -11,13 +15,21 @@ Two kinds of chapter, each with a fixed shape. The checks at the bottom enforce 
 
 ## Foundation chapters
 
-They live in `foundations/`, numbered in reading order, with these headings: Theory, Practice, Test yourself, Practice work. A chapter with Python in it is also built as a notebook that marks the answers.
+They live in `foundations/`, numbered in reading order, with these headings: Copy these three first, Theory, Practice, Test yourself, Practice work.
+
+**Copy these three first** comes before any explanation:
+
+- Three complete examples with identical steps in the same order: an order, an expense and a booking. None may be shorter or vaguer than the others.
+- "What was the same each time?", so that the learner sees the pattern before it has a name.
+- Example 4, a library book, with gaps to fill and an answer to open.
+
+The theory that follows uses the same three stories for every new idea. The learner's own table, begun in chapter 1, is the practice work in each chapter. A chapter with Python in it is also built as a notebook that marks the answers.
 
 Write for someone who has never coded:
 
 - One new idea at a time, and use it before adding another.
 - Show the code, then its real output, then say it aloud in words.
-- Reuse the Harbour Lane Coffee data so that the example is never the hard part.
+- Give three examples of each new idea, using the order, the expense and the booking.
 - Say what goes wrong and how to read the error.
 
 ## Use cases
@@ -44,7 +56,7 @@ Sections, in this order:
 3. **Run it free first:** the notebook, the free JSON, and what the free version gives up
 4. **Build the data:** a data dictionary for what goes in and what comes out, the source, the cleaning, the practice data
 5. **Set it up**
-6. **Write the commands:** every function, with a table of the commands in it
+6. **Write the commands:** a map from the script to read, pick and save, what the learner may change, then every function with a table of its commands. Say plainly that they can run it without being able to write it
 7. **Wire up the nodes:** the full JSON, then every node with its own JSON
 8. **Run it:** practice, real and free, full version, timer, cost, and whether it solved the problem
 9. **Common problems and fixes**

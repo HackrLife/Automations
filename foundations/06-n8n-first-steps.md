@@ -2,27 +2,610 @@
 
 [Course home](../COURSE.md) · Back: [Chapter 5](05-python-doing-the-work.md) · Next: [the first use case](../news-tracker/lesson.md)
 
-**Time:** 45 minutes · **You need:** n8n. The [self-hosted Community Edition](https://docs.n8n.io/hosting/) is free, and n8n Cloud has a free trial
+**Time:** 60 minutes · **You need:** n8n. The [self-hosted Community Edition](https://docs.n8n.io/hosting/) is free, and n8n Cloud has a free trial
 
-## Why n8n
+## Start here
 
-n8n does the jobs from chapter 5 without code. You put boxes on a canvas and join them with lines. It also looks after what a script can't do alone: running on a timer, logging in to Gmail or Slack, and keeping a record of every run.
+n8n runs the same kind of pipeline as chapter 5, and you don't write any code. You put boxes on a canvas and join them with lines. It can also do what a notebook can't: run at 7 every morning while you sleep, and log in to apps such as Gmail and Slack.
+
+You need nothing but an n8n you can open. There are no keys or logins in this chapter.
+
+## Copy these three first
+
+**1. Get them running.** Open the JSON below and use the copy button in its corner. In n8n, create a new workflow, click the empty canvas and paste with **Ctrl and V**, or **Cmd and V** on a Mac. Then press the button to execute the workflow.
+
+<details>
+<summary><b>Show the workflow JSON to copy</b></summary>
+
+<!-- insert file: three-examples.json -->
+```json
+{
+  "name": "Three examples to copy and one to finish",
+  "nodes": [
+    {
+      "name": "Click to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "1. The order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "customer",
+              "name": "customer",
+              "value": "The Daily Grind",
+              "type": "string"
+            },
+            {
+              "id": "quantity",
+              "name": "quantity",
+              "value": 12,
+              "type": "number"
+            },
+            {
+              "id": "unit_price",
+              "name": "unit_price",
+              "value": 18.5,
+              "type": "number"
+            },
+            {
+              "id": "paid",
+              "name": "paid",
+              "value": "no",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "1. Not paid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "question",
+              "leftValue": "={{ $json.paid }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "no"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "1. Reminder",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        740,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "value": "={{ $json.customer }} owes ${{ $json.quantity * $json.unit_price }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "2. The expense",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "item",
+              "name": "item",
+              "value": "Taxi to the airport",
+              "type": "string"
+            },
+            {
+              "id": "amount",
+              "name": "amount",
+              "value": 42,
+              "type": "number"
+            },
+            {
+              "id": "claimed",
+              "name": "claimed",
+              "value": "no",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "2. Not claimed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        500,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "question",
+              "leftValue": "={{ $json.claimed }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "no"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "2. To claim",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        740,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "value": "=Please claim ${{ $json.amount }} for: {{ $json.item }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "3. The booking",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "client",
+              "name": "client",
+              "value": "Priya",
+              "type": "string"
+            },
+            {
+              "id": "service",
+              "name": "service",
+              "value": "haircut",
+              "type": "string"
+            },
+            {
+              "id": "date",
+              "name": "date",
+              "value": "2026-11-06",
+              "type": "string"
+            },
+            {
+              "id": "confirmed",
+              "name": "confirmed",
+              "value": "no",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "3. Not confirmed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        500,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "question",
+              "leftValue": "={{ $json.confirmed }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "no"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "3. Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        740,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "value": "=Hi {{ $json.client }}, is your {{ $json.service }} on {{ $json.date }} still on?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "4. The library book",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        600
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "borrower",
+              "name": "borrower",
+              "value": "Sam",
+              "type": "string"
+            },
+            {
+              "id": "book",
+              "name": "book",
+              "value": "Dune",
+              "type": "string"
+            },
+            {
+              "id": "days_late",
+              "name": "days_late",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "returned",
+              "name": "returned",
+              "value": "no",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "4. Not returned?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        500,
+        600
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "question",
+              "leftValue": "={{ $json.returned }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "no"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "4. Your turn",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        740,
+        600
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "value": "CHANGE ME",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Click to run": {
+      "main": [
+        [
+          {
+            "node": "1. The order",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "2. The expense",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "3. The booking",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "4. The library book",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. The order": {
+      "main": [
+        [
+          {
+            "node": "1. Not paid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Not paid?": {
+      "main": [
+        [
+          {
+            "node": "1. Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. The expense": {
+      "main": [
+        [
+          {
+            "node": "2. Not claimed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Not claimed?": {
+      "main": [
+        [
+          {
+            "node": "2. To claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. The booking": {
+      "main": [
+        [
+          {
+            "node": "3. Not confirmed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Not confirmed?": {
+      "main": [
+        [
+          {
+            "node": "3. Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. The library book": {
+      "main": [
+        [
+          {
+            "node": "4. Not returned?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Not returned?": {
+      "main": [
+        [
+          {
+            "node": "4. Your turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
+```
+<!-- end -->
+</details>
+
+You will see four rows. The first three are finished. Each has three boxes:
+
+| | Read: the facts | Pick: the question | Do: the result |
+| --- | --- | --- | --- |
+| **Example 1: an order** | The Daily Grind, 12 bags at 18.50, not paid | Is `paid` equal to `no`? | `The Daily Grind owes $222` |
+| **Example 2: an expense** | Taxi to the airport, 42, not claimed | Is `claimed` equal to `no`? | `Please claim $42 for: Taxi to the airport` |
+| **Example 3: a booking** | Priya, haircut, 6 November, not confirmed | Is `confirmed` equal to `no`? | `Hi Priya, is your haircut on 2026-11-06 still on?` |
+
+Double-click the last box in each row. The message is on the right-hand side.
+
+**2. Copy them by hand.** Start a second, empty workflow and build all three rows yourself, looking at the first as you go.
+
+### Example 1: an order
+
+1. Add a **Manual Trigger**. This is the button that starts everything.
+2. Add **Edit Fields**, which may be listed as Edit Fields (Set). Add four fields: `customer` as String with `The Daily Grind`, `quantity` as Number with `12`, `unit_price` as Number with `18.5`, and `paid` as String with `no`.
+3. Add **If**. In the first box put `{{ $json.paid }}`, choose **is equal to**, and put `no` in the second.
+4. From the **true** side of the If, add another **Edit Fields** with one String field called `message`. Give it this value: `{{ $json.customer }} owes ${{ $json.quantity * $json.unit_price }}`
+5. Run it.
+
+If a value shows up as plain text with its curly brackets still visible, switch that box from **Fixed** to **Expression**.
+
+### Example 2: an expense
+
+Same four boxes. Three things change:
+
+- Facts: `item` is `Taxi to the airport`, `amount` is the number `42`, `claimed` is `no`
+- Question: is `{{ $json.claimed }}` equal to `no`?
+- Message: `Please claim ${{ $json.amount }} for: {{ $json.item }}`
+
+### Example 3: a booking
+
+- Facts: `client` is `Priya`, `service` is `haircut`, `date` is `2026-11-06` as String, `confirmed` is `no`
+- Question: is `{{ $json.confirmed }}` equal to `no`?
+- Message: `Hi {{ $json.client }}, is your {{ $json.service }} on {{ $json.date }} still on?`
+
+### What was the same each time?
+
+Facts, question, result. In chapter 5 you wrote `row["paid"]`. Here it is `{{ $json.paid }}`, and both mean "the paid value of this row".
+
+### Example 4: you fill the gap
+
+Go back to the workflow you pasted. In the fourth row, the last box says `CHANGE ME`. Open **4. Your turn** and make its message say `Sam, please return Dune. It is 3 days late.`
+
+<details>
+<summary>See the answer</summary>
+
+`{{ $json.borrower }}, please return {{ $json.book }}. It is {{ $json.days_late }} days late.`
+</details>
+
+Now open **4. The library book**, change `returned` to `yes` and run it again. Your message disappears, because the answer to the question is now no.
 
 ## Theory
 
 ### Five words
 
-| Word | Means | In Python |
+| Word | Means | In chapter 5 |
 | --- | --- | --- |
-| **Workflow** | The whole canvas, one automation | A script |
-| **Node** | One box that does one job | A function |
+| **Workflow** | The whole canvas, one automation | The whole cell |
+| **Node** | One box that does one job | One step: read, pick or save |
 | **Trigger** | The first node, which decides when to start | You, pressing run |
 | **Connection** | A line that carries data to the next node | One line after another |
-| **Item** | One row of data | One dictionary in a list |
+| **Item** | One row of data | One `row` |
 
 ### Items are the key to everything
 
-Data moves along the lines as a list of items. **Most nodes run once for every item.** Send nine orders into a node that writes an email and you get nine emails. You don't build a loop, because it is already there.
+Data moves along the lines as a list of items. **Most nodes run once for every item.** Send nine orders into a node that writes an email and you get nine emails. You don't need the `for` from chapter 5, because it is built in.
 
 This surprises everybody once. If you ever get forty Slack messages when you expected one, forty items went in.
 
@@ -51,7 +634,7 @@ You can also drag a value from the left-hand panel into a box, and n8n writes th
 | Edit Fields (Set) | Create or rename values |
 | HTTP Request | Fetch something from the web |
 | If | Send items one of two ways |
-| Code | Run a few lines of your own |
+| Code | Run a piece of code. In this course it is always written for you |
 | Google Sheets, Gmail, Slack | Work in those apps |
 
 ### Credentials stay separate
@@ -271,22 +854,11 @@ These are the same 9 and 8 that the notebook found.
 | Is anything wrong? | Sends an item up if `why` has something in it, and down if it is empty |
 | Check by hand, Ready to use | Do nothing. They are places to look at the result |
 
-Open **Clean each order**. The code is JavaScript, and it follows the same five steps as `clean_data.py`. The comments number them.
+Open **Clean each order**. It holds some code in JavaScript, another language. You don't need to read it. It does the keep, fix or flag job from chapter 3.
 
 ### Change it
 
 Open **Paste your orders here**, delete the minus sign from order 1007 and run it again. Ready to use now has 10 items.
-
-### Build a small one yourself
-
-1. Start a blank workflow. Add a **Manual Trigger**.
-2. Add **Edit Fields**. Create `customer` as text with the value `Corner Cup`, and `owed` as a number with the value `111`.
-3. Add an **If** node. Check that `{{ $json.owed }}` is greater than `100`.
-4. Add an **Edit Fields** node to the true output. Create `message` with the value `{{ $json.customer }} owes ${{ $json.owed }}. Please ring them.`
-5. Run it, then open the last node and read the message.
-6. Change 111 to 50 and run it again. Nothing reaches the last node, because the item left by the other output.
-
-You have used a trigger, a value, a decision and an expression, which are the parts of every workflow in this course.
 
 ## Test yourself
 

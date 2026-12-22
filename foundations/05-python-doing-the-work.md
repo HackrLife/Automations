@@ -1,367 +1,616 @@
-# Chapter 5: Making Python do the work
+# Chapter 5: Your first data pipeline
 
 [Course home](../COURSE.md) · Back: [Chapter 4](04-python-first-steps.md) · Next: [Chapter 6, first steps in n8n](06-n8n-first-steps.md)
 
-**[Open this chapter as a notebook in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/05-python-doing-the-work.ipynb)**
+**[Open this chapter as a notebook in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/05-python-doing-the-work.ipynb)** and work through it there.
 
-**Time:** 60 minutes · **You need:** a browser
+**Time:** 60 minutes · **You need:** a browser and a Google account
 
-## Why this matters
+## Start here
 
-In chapter 4 you handled one value at a time. A calculator can do that. The point of code is to do the same thing to a thousand rows and make the same decision every time. That takes five more ideas.
+A data pipeline sounds grand. It means three steps:
 
-## Theory
+1. **Read** a file.
+2. **Pick** or change the rows you care about.
+3. **Save** a new file.
+
+Every automation in this course is those three steps with different things at each end. You are about to run three of them, and then write your own by changing three words.
+
+**Run the first cell** before anything else. It puts four small practice files in your notebook. All of them are made up.
 
 <!-- setup
+FILES = {
+    "orders.csv": """customer,product,quantity,unit_price,paid
+The Daily Grind,House Blend,12,18.50,no
+Corner Cup,House Blend,6,18.50,yes
+Mina's Bakery,Decaf,4,21.00,no
+Station Cafe,Single Origin,8,26.00,yes
+Harbour Kiosk,Decaf,5,21.00,no
+""",
+    "expenses.csv": """date,item,amount,claimed
+2026-11-04,Taxi to the airport,42.00,no
+2026-11-05,Team lunch,86.50,yes
+2026-11-09,Train ticket,18.20,no
+2026-11-12,Printer paper,12.00,no
+""",
+    "bookings.csv": """client,service,date,price,confirmed
+Priya,Haircut,2026-11-06,45,no
+Tom,Beard trim,2026-11-06,25,yes
+Aisha,Colour,2026-11-07,120,no
+Leo,Haircut,2026-11-07,45,yes
+""",
+    "loans.csv": """book,borrower,days_late,returned
+Dune,Sam,3,no
+Emma,Grace,0,yes
+Beloved,Omar,5,no
+""",
+}
+for name, text in FILES.items():
+    with open(name, "w") as file:
+        file.write(text)
+
+
 def check(name, test, hint):
     try:
         right = bool(test())
     except Exception:
         right = False
     print(f"{name}: correct" if right else f"{name}: not yet. {hint}")
+
+
+print("Ready:", ", ".join(FILES))
 -->
 
-### Idea 5: a list holds many things in order
+## Copy these three first
 
-Square brackets make a list.
+### Example 1: which orders haven't been paid?
+
+`orders.csv` looks like this:
+
+| customer | product | quantity | unit_price | paid |
+| --- | --- | --- | --- | --- |
+| The Daily Grind | House Blend | 12 | 18.50 | no |
+| Corner Cup | House Blend | 6 | 18.50 | yes |
+| Mina's Bakery | Decaf | 4 | 21.00 | no |
+| Station Cafe | Single Origin | 8 | 26.00 | yes |
+| Harbour Kiosk | Decaf | 5 | 21.00 | no |
 
 ```python
-quantities = [10, 6, 4, 12]
-print(len(quantities))
-print(sum(quantities))
-print(quantities[0])
-print(quantities[:2])
+import csv
+
+# 1. READ the file
+with open("orders.csv") as file:
+    rows = list(csv.DictReader(file))
+
+# 2. PICK the rows
+picked = []
+for row in rows:
+    if row["paid"] == "no":
+        picked.append(row)
+
+# 3. SAVE a new file
+with open("orders_unpaid.csv", "w", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+    writer.writeheader()
+    writer.writerows(picked)
+
+print(len(rows), "rows in,", len(picked), "rows out")
 ```
 
 ```text
-4
-32
-10
-[10, 6]
+5 rows in, 3 rows out
 ```
 
-`len` counts the items and `sum` adds them. Python counts from **0**, so `quantities[0]` is the first item. `[:2]` means "the first two".
+That is a working pipeline. To see the file it made, click the **folder** on the left of Colab and open `orders_unpaid.csv`. The three dots beside it let you download it.
 
-### Idea 6: a dictionary holds labelled values
+### Example 2: which expenses haven't I claimed?
 
-Curly brackets make a dictionary. You look things up by label. It looks like the JSON in chapter 1 because it is the same idea.
+The same code again. Before you run it, find the **three things** that changed.
 
 ```python
-order = {"customer": "Corner Cup", "quantity": 6, "unit_price": 18.5, "paid": "no"}
-print(order["customer"])
-print(order["quantity"] * order["unit_price"])
+import csv
+
+# 1. READ the file
+with open("expenses.csv") as file:
+    rows = list(csv.DictReader(file))
+
+# 2. PICK the rows
+picked = []
+for row in rows:
+    if row["claimed"] == "no":
+        picked.append(row)
+
+# 3. SAVE a new file
+with open("expenses_to_claim.csv", "w", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+    writer.writeheader()
+    writer.writerows(picked)
+
+print(len(rows), "rows in,", len(picked), "rows out")
 ```
 
 ```text
+4 rows in, 3 rows out
+```
+
+### Example 3: which bookings haven't been confirmed?
+
+```python
+import csv
+
+# 1. READ the file
+with open("bookings.csv") as file:
+    rows = list(csv.DictReader(file))
+
+# 2. PICK the rows
+picked = []
+for row in rows:
+    if row["confirmed"] == "no":
+        picked.append(row)
+
+# 3. SAVE a new file
+with open("bookings_to_confirm.csv", "w", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+    writer.writeheader()
+    writer.writerows(picked)
+
+print(len(rows), "rows in,", len(picked), "rows out")
+```
+
+```text
+4 rows in, 2 rows out
+```
+
+### What changed each time?
+
+| | File to read | Question to ask | File to save |
+| --- | --- | --- | --- |
+| Orders | `orders.csv` | `row["paid"] == "no"` | `orders_unpaid.csv` |
+| Expenses | `expenses.csv` | `row["claimed"] == "no"` | `expenses_to_claim.csv` |
+| Bookings | `bookings.csv` | `row["confirmed"] == "no"` | `bookings_to_confirm.csv` |
+
+Everything else stayed the same, and it will stay the same in your own.
+
+### Example 4: you change the three things
+
+Which library books are still out? The file is `loans.csv`, the column is `returned`, and you should save `loans_still_out.csv`.
+
+Copy the code from any example into this cell and change the three things.
+
+```python exercise
+picked = []
+# paste the code here, then change three things
+```
+
+<!-- check
+check("Example 4", lambda: [row["book"] for row in picked] == ["Dune", "Beloved"], 'Read "loans.csv" and ask if row["returned"] == "no"')
+check("The new file", lambda: "Beloved" in open("loans_still_out.csv").read() and "Emma" not in open("loans_still_out.csv").read(), 'Save it as "loans_still_out.csv"')
+-->
+
+<details>
+<summary>See the answer</summary>
+
+```python solution
+import csv
+
+with open("loans.csv") as file:
+    rows = list(csv.DictReader(file))
+
+picked = []
+for row in rows:
+    if row["returned"] == "no":
+        picked.append(row)
+
+with open("loans_still_out.csv", "w", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+    writer.writeheader()
+    writer.writerows(picked)
+
+print(len(rows), "rows in,", len(picked), "rows out")
+```
+</details>
+
+If that worked, you can run a data pipeline. The rest of the chapter explains what each part does and shows you how to do a little more with it.
+
+## Theory
+
+### The parts you copy and never change
+
+Two parts of the code are the same every time, and most people who write Python look them up or copy them.
+
+- **Read** opens the file and turns it into `rows`. `import csv` lets Python work with CSV files.
+- **Save** opens a new file, writes the labels, then writes the rows. The `"w"` means "write". If a file with that name already exists, it is **replaced**, so never save over your original.
+
+Your work is in the middle.
+
+### Part 1: a row is something you know already
+
+Read each file and look at its first row:
+
+```python
+# 1. orders
+with open("orders.csv") as file:
+    orders = list(csv.DictReader(file))
+print(orders[0])
+
+# 2. expenses
+with open("expenses.csv") as file:
+    expenses = list(csv.DictReader(file))
+print(expenses[0])
+
+# 3. bookings
+with open("bookings.csv") as file:
+    bookings = list(csv.DictReader(file))
+print(bookings[0])
+```
+
+```text
+{'customer': 'The Daily Grind', 'product': 'House Blend', 'quantity': '12', 'unit_price': '18.50', 'paid': 'no'}
+{'date': '2026-11-04', 'item': 'Taxi to the airport', 'amount': '42.00', 'claimed': 'no'}
+{'client': 'Priya', 'service': 'Haircut', 'date': '2026-11-06', 'price': '45', 'confirmed': 'no'}
+```
+
+It is the JSON from chapter 1: labels and facts in curly brackets. Python counts from **0**, so `[0]` is the first row. Notice the quotes around `'12'`. Numbers from a file are text until you change them.
+
+To get one fact, put its label in square brackets:
+
+```python
+print(orders[0]["customer"])
+print(expenses[0]["item"])
+print(bookings[0]["client"])
+```
+
+```text
+The Daily Grind
+Taxi to the airport
+Priya
+```
+
+**Your turn.** Store the service in the first booking as `first_service`.
+
+```python exercise
+first_service = ...
+```
+
+<!-- check
+check("Part 1", lambda: first_service == "Haircut", 'Write bookings[0]["service"]')
+-->
+
+<details>
+<summary>See the answer</summary>
+
+```python solution
+first_service = bookings[0]["service"]
+```
+</details>
+
+### Part 2: `for` goes through every row
+
+```python
+# 1. orders
+for row in orders:
+    print(row["customer"])
+
+# 2. expenses
+for row in expenses:
+    print(row["item"])
+
+# 3. bookings
+for row in bookings:
+    print(row["client"])
+```
+
+```text
+The Daily Grind
 Corner Cup
-111.0
-```
-
-One dictionary is one row. A table is a list of dictionaries:
-
-```python
-orders = [
-    {"customer": "Corner Cup", "quantity": 6, "unit_price": 18.5, "paid": "no"},
-    {"customer": "Station Cafe", "quantity": 8, "unit_price": 26, "paid": "yes"},
-    {"customer": "Mina's Bakery", "quantity": 4, "unit_price": 21, "paid": "no"},
-]
-print(len(orders), "orders")
-print(orders[1]["customer"])
-```
-
-```text
-3 orders
+Mina's Bakery
 Station Cafe
+Harbour Kiosk
+Taxi to the airport
+Team lunch
+Train ticket
+Printer paper
+Priya
+Tom
+Aisha
+Leo
 ```
 
-### Idea 7: a loop repeats a job for every item
+Read it aloud: "for each row in orders, show the customer". Two small things matter, and forgetting them causes most errors:
+
+- The `for` line ends with a **colon**.
+- The line underneath starts with **four spaces**. That tells Python it belongs to the `for`.
+
+### Part 3: `if` asks a question
 
 ```python
-for order in orders:
-    total = order["quantity"] * order["unit_price"]
-    print(order["customer"], total)
+# 1. orders
+for row in orders:
+    if row["paid"] == "no":
+        print("Remind", row["customer"])
+
+# 2. expenses
+for row in expenses:
+    if float(row["amount"]) > 40:
+        print("Needs a receipt:", row["item"])
+
+# 3. bookings
+for row in bookings:
+    if row["service"] != "Haircut":
+        print("Not a haircut:", row["client"])
 ```
 
 ```text
-Corner Cup 111.0
-Station Cafe 208
-Mina's Bakery 84
-```
-
-Read it aloud: "for each order in orders, work out the total and print it". Two details matter:
-
-- The first line ends with a **colon**.
-- The lines that repeat are pushed in by **four spaces**. That is how Python knows which lines belong to the loop.
-
-`order` is a name you choose. Each time round, it holds the next row.
-
-### Idea 8: an if makes a decision
-
-```python
-for order in orders:
-    if order["paid"] == "no":
-        print("Remind", order["customer"])
-    else:
-        print("Thank", order["customer"])
-```
-
-```text
-Remind Corner Cup
-Thank Station Cafe
+Remind The Daily Grind
 Remind Mina's Bakery
+Remind Harbour Kiosk
+Needs a receipt: Taxi to the airport
+Needs a receipt: Team lunch
+Not a haircut: Tom
+Not a haircut: Aisha
 ```
 
-One equals sign stores a value. **Two** ask a question: are these the same? Everyone mixes them up at first.
-
-| Written | Means |
+| You write | It asks |
 | --- | --- |
-| `==` | is the same as |
-| `!=` | is not the same as |
-| `>` and `<` | is more than, is less than |
-| `>=` and `<=` | is at least, is at most |
-| `and`, `or`, `not` | join questions together |
-| `in` | is somewhere inside |
+| `==` | Is it the same? |
+| `!=` | Is it different? |
+| `>` | Is it more than? |
+| `<` | Is it less than? |
 
-### The pattern you will use most
+One `=` gives a fact a name. Two `==` ask a question. Everybody mixes them up at first.
 
-Start with nothing, go through the rows, and add to it when the row matches.
+The second example uses `float()` because the amount came from a file as text.
+
+### Part 4: keep a running total
+
+Start at nothing and add to it as you go through the rows.
 
 ```python
-owed = 0
-for order in orders:
-    if order["paid"] == "no":
-        owed = owed + order["quantity"] * order["unit_price"]
-print(f"We are owed ${owed}")
+# 1. orders: how much are we owed?
+total = 0
+for row in orders:
+    if row["paid"] == "no":
+        total = total + float(row["quantity"]) * float(row["unit_price"])
+print(f"We are owed ${total:.2f}")
+
+# 2. expenses: how much can I claim?
+total = 0
+for row in expenses:
+    if row["claimed"] == "no":
+        total = total + float(row["amount"])
+print(f"I can claim ${total:.2f}")
+
+# 3. bookings: how much is not confirmed?
+total = 0
+for row in bookings:
+    if row["confirmed"] == "no":
+        total = total + float(row["price"])
+print(f"Not confirmed: ${total:.2f}")
 ```
 
 ```text
-We are owed $195.0
+We are owed $411.00
+I can claim $72.20
+Not confirmed: $165.00
 ```
 
-### Idea 9: a function is a job with a name
+The `print` line has no spaces in front of it, so it runs once, after the last row.
 
-When you do something more than once, give it a name. `def` creates it, the brackets say what it needs, and `return` hands back the answer.
+**Your turn.** Add up the price of **all** the bookings and store it in `all_bookings`.
+
+```python exercise
+all_bookings = 0
+# write your for loop here
+```
+
+<!-- check
+check("Part 4", lambda: all_bookings == 235, 'for row in bookings: then, four spaces in, all_bookings = all_bookings + float(row["price"])')
+-->
+
+<details>
+<summary>See the answer</summary>
+
+```python solution
+all_bookings = 0
+for row in bookings:
+    all_bookings = all_bookings + float(row["price"])
+```
+</details>
+
+### Part 5: add a new column
+
+Give the row a new label and it gets a new column. It will be in the file when you save.
 
 ```python
-def order_total(order):
-    return order["quantity"] * order["unit_price"]
+# 1. orders
+for row in orders:
+    row["total"] = float(row["quantity"]) * float(row["unit_price"])
+print(orders[0])
 
+# 2. expenses
+for row in expenses:
+    row["note"] = f"Claim for {row['item']}"
+print(expenses[0])
 
-print(order_total(orders[0]))
-print(order_total(orders[1]))
+# 3. bookings
+for row in bookings:
+    row["message"] = f"Hi {row['client']}, is your {row['service']} still on?"
+print(bookings[0])
 ```
 
 ```text
-111.0
-208
+{'customer': 'The Daily Grind', 'product': 'House Blend', 'quantity': '12', 'unit_price': '18.50', 'paid': 'no', 'total': 222.0}
+{'date': '2026-11-04', 'item': 'Taxi to the airport', 'amount': '42.00', 'claimed': 'no', 'note': 'Claim for Taxi to the airport'}
+{'client': 'Priya', 'service': 'Haircut', 'date': '2026-11-06', 'price': '45', 'confirmed': 'no', 'message': 'Hi Priya, is your Haircut still on?'}
 ```
 
-Nothing happens when you define a function. It runs when you call it by name with brackets. Every script in this course is a handful of small functions called in order, which is very like the nodes in n8n.
-
-### When something might fail
-
-Some rows will be bad. `try` attempts a job, and `except` says what to do if it fails, so one bad row can't stop the rest.
-
-```python
-for typed in ["10", "ten", "6"]:
-    try:
-        print(int(typed) * 2)
-    except ValueError:
-        print(f"'{typed}' needs checking")
-```
-
-```text
-20
-'ten' needs checking
-12
-```
-
-This is "fix or flag" from chapter 3, written in code.
+Inside an f-string that uses double quotes, put single quotes around the label, as in `{row['client']}`.
 
 ## Practice
 
-**1.** Store the number of bags across all three `orders` in `bags`.
+Use `orders`, `expenses` and `bookings` from the cells above.
+
+**1. Orders.** Make a list called `names` with every customer who hasn't paid.
 
 ```python exercise
-bags = 0
-# write a loop here
+names = []
+# write a for with an if inside it
 ```
 
 <!-- check
-check("Question 1", lambda: bags == 18, "Loop over orders and add order['quantity'] to bags each time")
+check("Question 1", lambda: names == ["The Daily Grind", "Mina's Bakery", "Harbour Kiosk"], 'Inside the if, write names.append(row["customer"])')
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-bags = 0
-for order in orders:
-    bags = bags + order["quantity"]
+names = []
+for row in orders:
+    if row["paid"] == "no":
+        names.append(row["customer"])
 ```
+
+`append` means "add to the end of the list".
 </details>
 
-**2.** Make a list called `big` with the names of customers who ordered 6 bags or more. `big.append(x)` adds `x` to a list.
+**2. Expenses.** Make a list called `small` with every item that cost less than $20.
 
 ```python exercise
-big = []
-# write a loop with an if inside it
+small = []
+# write a for with an if inside it
 ```
 
 <!-- check
-check("Question 2", lambda: big == ["Corner Cup", "Station Cafe"], "Inside the loop: if order['quantity'] >= 6: big.append(order['customer'])")
+check("Question 2", lambda: small == ["Train ticket", "Printer paper"], 'The question is float(row["amount"]) < 20')
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-big = []
-for order in orders:
-    if order["quantity"] >= 6:
-        big.append(order["customer"])
+small = []
+for row in expenses:
+    if float(row["amount"]) < 20:
+        small.append(row["item"])
 ```
 </details>
 
-**3.** Write a function `clean_price` that turns `"$1,250.00"` into `1250.0`.
+**3. Bookings.** Make a list called `messages` with one line for each person who hasn't confirmed, such as `Hi Priya, please confirm`.
 
 ```python exercise
-def clean_price(text):
-    return ...
+messages = []
+# write a for with an if inside it
 ```
 
 <!-- check
-check("Question 3", lambda: clean_price("$1,250.00") == 1250.0 and clean_price("$21.00") == 21.0, "Use .replace() twice, once for $ and once for the comma, then float()")
+check("Question 3", lambda: messages == ["Hi Priya, please confirm", "Hi Aisha, please confirm"], "Inside the if, append f\"Hi {row['client']}, please confirm\"")
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-def clean_price(text):
-    return float(text.replace("$", "").replace(",", ""))
+messages = []
+for row in bookings:
+    if row["confirmed"] == "no":
+        messages.append(f"Hi {row['client']}, please confirm")
 ```
 </details>
-
-### Now read a real script
-
-Open [`clean_data.py`](clean_data.py), the program behind the notebook in chapter 3. This is one of its functions:
-
-<!-- insert python: read_yes_no -->
-```python
-def read_yes_no(value):
-    answer = tidy_text(value).lower()
-    if answer in ("yes", "y", "true", "paid"):
-        return "yes"
-    if answer in ("no", "n", "false", "unpaid"):
-        return "no"
-    raise ValueError(f"'{value}' is not a yes or a no")
-```
-<!-- end -->
-
-You know every piece of it:
-
-- `def` gives the job a name, and `value` is what it needs.
-- `tidy_text(value).lower()` removes stray spaces and capitals, so `Yes`, `YES` and ` yes` all match.
-- `in (...)` asks whether the answer is one of those four words.
-- `raise` is new. It stops and reports a problem, and the code that called this function catches it with `except` and flags the row.
-
-Find `RULES` at the top of the file. It is a dictionary, and it is the data dictionary from chapter 2 written for a computer.
 
 ## Test yourself
 
 <details>
-<summary>1. What is <code>[5, 8, 2][1]</code>?</summary>
+<summary>1. What are the three steps of a pipeline?</summary>
 
-`8`. Counting starts at 0.
+Read, pick or change, save.
 </details>
 
 <details>
 <summary>2. What is the difference between <code>paid = "no"</code> and <code>paid == "no"</code>?</summary>
 
-The first stores the text. The second asks whether they match, and gives `True` or `False`.
+The first gives a fact a name. The second asks a question.
 </details>
 
 <details>
-<summary>3. A loop prints the final total ten times when you wanted it once. What happened?</summary>
+<summary>3. Your total prints five times when you wanted it once. Why?</summary>
 
-The `print` line is pushed in, so it belongs to the loop. Move it back to the left edge.
+The `print` line has spaces in front of it, so it runs for every row. Move it to the left edge.
 </details>
 
 <details>
-<summary>4. You wrote a function and nothing happened. Why?</summary>
+<summary>4. <code>row["quantity"] * 2</code> gives <code>1212</code>. What happened?</summary>
 
-You defined it and never called it. Write its name with brackets.
+The quantity is still text, so Python repeated it. Write `float(row["quantity"]) * 2`.
 </details>
 
 <details>
-<summary>5. Why wrap <code>int(typed)</code> in a <code>try</code>?</summary>
+<summary>5. You see <code>KeyError: 'Paid'</code>. What do you check?</summary>
 
-One value that isn't a number would stop the whole run. With `try`, you flag it and carry on.
+The label. The column is called `paid`, with a small p, and it has to match exactly.
 </details>
 
 ## Practice work
 
-Write the program Harbour Lane needs: a list of who to remind, with how much each one owes. Use this data, which has a trap in it.
+**First, finish the job for Harbour Lane.** Read `orders.csv`, keep the unpaid orders, add a column called `reminder` that says, for example, `Mina's Bakery owes $84.00`, and save `reminders.csv`.
+
+Start from example 1. You only need to add one line, just before `picked.append(row)`.
 
 ```python exercise
-rows = [
-    {"customer": " corner cup ", "quantity": "6", "unit_price": "$18.50", "paid": "no"},
-    {"customer": "Station Cafe", "quantity": "8", "unit_price": "26", "paid": "yes"},
-    {"customer": "Harbour Kiosk", "quantity": "ten", "unit_price": "18.50", "paid": "no"},
-    {"customer": "mina's bakery", "quantity": "4", "unit_price": "$21.00", "paid": "no"},
-]
-reminders = []
-to_check = []
-# go through the rows and fill both lists
+picked = []
+# paste example 1 here, add the reminder line, and change the name of the file you save
 ```
 
-- `reminders` should hold one sentence for each unpaid order, such as `Corner Cup owes $111.00`.
-- `to_check` should hold the name of any customer whose numbers can't be read.
-
-Give yourself time. Get the loop printing each name first, then add one thing at a time.
+One warning: the save step uses the labels from the first row, `rows[0]`. The new label has to be in there too. In this file the first row is unpaid, so it is. For your own data, use `picked[0].keys()`, which always works when at least one row was picked.
 
 <!-- check
-check("Reminders", lambda: reminders == ["Corner Cup owes $111.00", "Mina's Bakery owes $84.00"], "Clean the name and numbers first, then use if row['paid'] == 'no'. Capitalise every word, not only the first")
-check("To check", lambda: to_check == ["Harbour Kiosk"], "Put the number conversion inside try, and append to to_check inside except")
+check("The reminders", lambda: [row["reminder"] for row in picked] == ["The Daily Grind owes $222.00", "Mina's Bakery owes $84.00", "Harbour Kiosk owes $105.00"], "Work out the total with float() twice, then build the sentence with an f-string and :.2f")
+check("The new file", lambda: "Harbour Kiosk owes $105.00" in open("reminders.csv").read(), 'Save it as "reminders.csv"')
 -->
 
 <details>
 <summary>See one solution</summary>
 
 ```python solution
-rows = [
-    {"customer": " corner cup ", "quantity": "6", "unit_price": "$18.50", "paid": "no"},
-    {"customer": "Station Cafe", "quantity": "8", "unit_price": "26", "paid": "yes"},
-    {"customer": "Harbour Kiosk", "quantity": "ten", "unit_price": "18.50", "paid": "no"},
-    {"customer": "mina's bakery", "quantity": "4", "unit_price": "$21.00", "paid": "no"},
-]
-reminders = []
-to_check = []
+import csv
 
+with open("orders.csv") as file:
+    rows = list(csv.DictReader(file))
 
-def clean_name(text):
-    words = []
-    for word in text.split():
-        words.append(word.capitalize())
-    return " ".join(words)
-
-
+picked = []
 for row in rows:
-    customer = clean_name(row["customer"])
-    try:
-        quantity = int(row["quantity"])
-        price = float(row["unit_price"].replace("$", ""))
-    except ValueError:
-        to_check.append(customer)
-        continue
     if row["paid"] == "no":
-        reminders.append(f"{customer} owes ${quantity * price:.2f}")
-```
+        total = float(row["quantity"]) * float(row["unit_price"])
+        row["reminder"] = f"{row['customer']} owes ${total:.2f}"
+        picked.append(row)
 
-`continue` means "leave this row and go to the next one". `" ".join(words)` glues a list back together with spaces.
+with open("reminders.csv", "w", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=picked[0].keys())
+    writer.writeheader()
+    writer.writerows(picked)
+
+print(len(rows), "rows in,", len(picked), "rows out")
+```
 </details>
 
-**You have done it well if** the two lists come out right and you can explain every line to somebody else.
+**Then do your own.** Take the table you have kept since chapter 1.
 
-Keep the [Python cheat sheet](python-cheatsheet.txt) open while you work through the use cases.
+1. Save it as a CSV file. In Google Sheets, that is File, Download, Comma-separated values.
+2. In Colab, click the folder on the left and drag your file in.
+3. Copy example 1 and change the three things: the file to read, the question to ask and the file to save.
+4. Run it, open the new file and check that the count is right.
+
+If your file is messy, put it through the [cleaning notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/clean-your-data.ipynb) first.
+
+**You have done it well if** rows in and rows out are the numbers you expected before you ran it.
+
+## You can use code you can't write
+
+The scripts in the use cases are longer than this one, and you don't have to be able to write them. They are the same three steps, and the values you change sit at the top. When you look inside, you will meet two things you haven't used:
+
+| You will see | It means |
+| --- | --- |
+| `def clean_price(text):` | Here is a job, and its name is `clean_price`. Later lines use the name to run it |
+| `try:` and `except:` | Try this. If it fails, do that instead of stopping |
+
+Recognising them is enough. Keep the [cheat sheet](python-cheatsheet.txt) open beside you.

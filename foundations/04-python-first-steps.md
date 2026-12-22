@@ -1,20 +1,20 @@
 # Chapter 4: First steps in Python
 
-[Course home](../COURSE.md) · Back: [Chapter 3](03-cleaning-data.md) · Next: [Chapter 5, making Python do the work](05-python-doing-the-work.md)
+[Course home](../COURSE.md) · Back: [Chapter 3](03-cleaning-data.md) · Next: [Chapter 5, your first data pipeline](05-python-doing-the-work.md)
 
-**[Open this chapter as a notebook in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/04-python-first-steps.ipynb)**, where you can run every example and have your answers marked. You don't need to install anything. When Colab warns that the notebook was not written by Google, click **Run anyway**. It says this about every notebook opened from GitHub.
+**[Open this chapter as a notebook in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/foundations/04-python-first-steps.ipynb)** and work through it there. You can run every example, and it marks your answers.
 
-**Time:** 45 minutes · **You need:** a browser
+**Time:** 45 minutes · **You need:** a browser and a Google account. There is nothing to install
 
-## Why learn any Python
+## Start here
 
-You can finish this course without writing a line of it, because the notebooks and n8n files run as they are. But a little Python lets you read what they do, change one thing and trust the result. You need far less than people expect. This chapter covers four ideas and the next covers five, and those nine are enough to read every script in the course.
+You have never written code, and you won't need much. This course teaches enough Python to move data from one file to another and tidy it on the way. That takes four small skills in this chapter and one pattern in the next. You can leave the rest of Python alone.
 
-## Theory
+**How to run code.** In the notebook, code sits in grey boxes called cells. Click inside one and press **Shift and Enter**. The result appears underneath.
 
-### How to read and run code
+The first time, Colab warns that the notebook was not written by Google. It says this about every notebook opened from GitHub. Click **Run anyway**.
 
-Python reads from top to bottom, one line at a time. In a notebook the code sits in boxes called cells. Click a cell and press **Shift and Enter** to run it.
+You can't break anything. If it goes wrong, close the tab and open the link again.
 
 <!-- setup
 def check(name, test, hint):
@@ -25,51 +25,138 @@ def check(name, test, hint):
     print(f"{name}: correct" if right else f"{name}: not yet. {hint}")
 -->
 
-`print` shows something on the screen. It is how you ask Python what it is thinking.
+## Copy these three first
+
+Run each one. Then make a new cell with the **+ Code** button, type the same thing out yourself and run that. You don't need to understand it yet.
+
+### Example 1: an order
 
 ```python
-print("Hello, Harbour Lane")
-print(10 * 18.50)
+customer = "The Daily Grind"
+quantity = 10
+unit_price = 18.50
+total = quantity * unit_price
+print(customer, "owes", total)
 ```
 
 ```text
-Hello, Harbour Lane
-185.0
+The Daily Grind owes 185.0
 ```
 
-Anything after a `#` is a note for people. Python ignores it.
+### Example 2: an expense
 
-### Idea 1: give a value a name
+```python
+item = "Taxi"
+trips = 2
+cost = 42
+total = trips * cost
+print(item, "cost", total)
+```
+
+```text
+Taxi cost 84
+```
+
+### Example 3: a booking
+
+```python
+client = "Priya"
+hours = 2
+rate = 45
+total = hours * rate
+print(client, "will pay", total)
+```
+
+```text
+Priya will pay 90
+```
+
+### What was the same each time?
+
+1. Give each fact a name, using one `=`.
+2. Words have quotes and numbers don't, exactly as in JSON.
+3. `*` means multiply.
+4. `print` shows the answer on the screen.
+
+### Example 4: you fill the gaps
+
+Sam's library book is 3 days late and the fine is $2 a day. Replace each `...` and run the cell. Then run **Check my answer** below it.
+
+```python exercise
+borrower = "Sam"
+days_late = ...
+fine_per_day = ...
+total = ...
+print(borrower, "owes", total)
+```
+
+<!-- check
+check("Example 4", lambda: days_late == 3 and fine_per_day == 2 and total == 6, "days_late is 3, fine_per_day is 2, and total is days_late * fine_per_day")
+-->
+
+<details>
+<summary>See the answer</summary>
+
+```python solution
+borrower = "Sam"
+days_late = 3
+fine_per_day = 2
+total = days_late * fine_per_day
+print(borrower, "owes", total)
+```
+</details>
+
+You have written a program. Now for the four skills, each with the same three stories.
+
+## Theory
+
+### Skill 1: give a fact a name
 
 One equals sign means "remember this as".
 
 ```python
+# 1. the order
 quantity = 10
-unit_price = 18.50
-total = quantity * unit_price
-print(total)
+print(quantity)
+
+# 2. the expense
+item = "Taxi"
+print(item)
+
+# 3. the booking
+confirmed = "no"
+print(confirmed)
 ```
 
 ```text
-185.0
+10
+Taxi
+no
 ```
 
-Read it aloud: "quantity is ten, unit price is eighteen fifty, total is quantity times unit price". A name can use letters, digits and underscores, and it can't contain spaces.
+A line that starts with `#` is a note for people, and Python skips it. A name can't have a space in it, so write `unit_price` and not `unit price`.
 
-If you change `quantity` later, `total` does not change by itself. Python worked it out once, when it reached that line. Run the line again to update it.
+**Your turn.** Store the book title Dune under the name `book`.
 
-### Idea 2: every value has a type
+```python exercise
+book = ...
+```
 
-These are the types from chapter 1, under Python's names.
+<!-- check
+check("Skill 1", lambda: book == "Dune", 'Words need quotes: "Dune"')
+-->
 
-| Type | Python calls it | Example |
-| --- | --- | --- |
-| Text | `str`, short for string | `"Corner Cup"` |
-| Whole number | `int` | `10` |
-| Number with a decimal point | `float` | `18.50` |
-| Yes or no | `bool` | `True` or `False` |
+<details>
+<summary>See the answer</summary>
 
-Text always has quotes around it, and numbers never do. This matters more than anything else in the chapter:
+```python solution
+book = "Dune"
+```
+</details>
+
+### Skill 2: turn text into a number
+
+Look at what happens here:
 
 ```python
 print(5 + 5)
@@ -81,205 +168,302 @@ print("5" + "5")
 55
 ```
 
-With numbers, `+` adds. With text, `+` joins. Data that comes from a file usually arrives as text, so you often have to convert it first:
+The second line has quotes, so Python sees two pieces of text and sticks them together. **Everything that comes out of a file arrives as text**, even the numbers. Before you do a sum, change it with `float()`. The name is short for "floating point", which is a number that can have a decimal.
 
 ```python
-typed = "18.50"
-price = float(typed)
-print(price * 2)
+# 1. the order
+print(float("18.50") * 10)
+
+# 2. the expense
+print(float("42") + float("5.50"))
+
+# 3. the booking
+print(float("45") * 2)
 ```
 
 ```text
-37.0
+185.0
+47.5
+90.0
 ```
 
-`int("10")` makes a whole number, `float("18.50")` makes a decimal and `str(10)` makes text.
+**Your turn.** The fine arrived from a file as the text `"2"`. Multiply it by 3 days and store the answer in `fine`.
 
-### Idea 3: text comes with tools
+```python exercise
+from_file = "2"
+fine = ...
+```
 
-Put a dot after some text and you can ask it to do things.
+<!-- check
+check("Skill 2", lambda: fine == 6 and not isinstance(fine, str), "Write float(from_file) * 3")
+-->
+
+<details>
+<summary>See the answer</summary>
+
+```python solution
+from_file = "2"
+fine = float(from_file) * 3
+```
+</details>
+
+### Skill 3: tidy text
+
+Three commands do most of the cleaning you did by hand in chapter 3. Each one goes after a dot.
 
 ```python
-name = "  corner CUP "
-print(name.strip())
-print(name.strip().lower())
-print("$18.50".replace("$", ""))
-print("House Blend, Decaf".split(", "))
+# 1. the order: remove spaces from both ends
+print("   Corner Cup ".strip())
+
+# 2. the expense: remove a symbol by swapping it for nothing
+print("$42".replace("$", ""))
+
+# 3. the booking: make everything small letters
+print("YES".lower())
 ```
 
 ```text
-corner CUP
-corner cup
-18.50
-['House Blend', 'Decaf']
+Corner Cup
+42
+yes
 ```
 
-| Command | What it does |
-| --- | --- |
-| `.strip()` | Removes spaces from both ends |
-| `.lower()` | Turns everything into small letters |
-| `.capitalize()` | Makes the first letter a capital and the rest small |
-| `.replace("a", "b")` | Swaps one piece of text for another |
-| `.split(",")` | Cuts text into a list at every comma |
-
-You can chain them, and they run from left to right. Those five commands do most of the text cleaning in chapter 3.
-
-### Idea 4: put values inside a sentence
-
-Write an `f` before the quotes and Python fills in anything inside curly brackets.
+You can use more than one. They run from left to right:
 
 ```python
+print("  YES ".strip().lower())
+print(float("$18.50".replace("$", "")) * 10)
+```
+
+```text
+yes
+185.0
+```
+
+**Your turn.** Tidy `"  NO "` into `no` and store it in `returned`.
+
+```python exercise
+from_file = "  NO "
+returned = ...
+```
+
+<!-- check
+check("Skill 3", lambda: returned == "no", "Write from_file.strip().lower()")
+-->
+
+<details>
+<summary>See the answer</summary>
+
+```python solution
+from_file = "  NO "
+returned = from_file.strip().lower()
+```
+</details>
+
+### Skill 4: put facts into a sentence
+
+Put an `f` before the opening quote. Then anything in curly brackets is replaced by its value.
+
+```python
+# 1. the order
 customer = "Corner Cup"
 owed = 111
 print(f"{customer} owes ${owed}")
-print(f"With tax that is ${owed * 1.1:.2f}")
+
+# 2. the expense
+item = "Taxi"
+print(f"Please claim: {item}")
+
+# 3. the booking
+client = "Priya"
+service = "haircut"
+print(f"Hi {client}, is your {service} still on?")
 ```
 
 ```text
 Corner Cup owes $111
-With tax that is $122.10
+Please claim: Taxi
+Hi Priya, is your haircut still on?
 ```
 
-The `:.2f` means "show two decimal places". Every message and email in this course is written this way.
+For money, add `:.2f` inside the brackets to show two decimal places:
 
-### When it goes wrong
+```python
+owed = 110.5
+print(f"${owed:.2f}")
+```
 
-Everyone gets errors, including people who do this for a living. Read the **last line** first, because it says what happened.
+```text
+$110.50
+```
 
-| Last line says | Usually means |
+**Your turn.** Make `message` say `Sam, please return Dune`.
+
+```python exercise
+borrower = "Sam"
+book = "Dune"
+message = ...
+```
+
+<!-- check
+check("Skill 4", lambda: message == "Sam, please return Dune", 'Write f"{borrower}, please return {book}"')
+-->
+
+<details>
+<summary>See the answer</summary>
+
+```python solution
+borrower = "Sam"
+book = "Dune"
+message = f"{borrower}, please return {book}"
+```
+</details>
+
+### When you see red
+
+Everyone gets errors, every day, including people who do this for a living. Read the **last line** and ignore the rest.
+
+| The last line says | What to do |
 | --- | --- |
-| `NameError: name 'totl' is not defined` | A spelling mistake, or you haven't run the cell that creates it |
-| `SyntaxError` | A missing quote, bracket or colon |
-| `TypeError: can only concatenate str` | You tried to join text and a number. Use an f-string |
-| `ValueError: could not convert string to float` | The text isn't a plain number. Look for a `$` or a comma |
+| `NameError` | Check the spelling, or run the cells above first |
+| `SyntaxError` | Look for a missing quote or bracket |
+| `TypeError` | You mixed text and a number. Use `float()` |
+| `ValueError: could not convert string to float` | There is a `$`, a comma or a word in your number. Remove it |
 
 ## Practice
 
-Try each one before you open the answer. In the notebook, run the box underneath and it will mark your work.
+One messy value from each story. Use the skills together.
 
-**1.** Station Cafe orders 8 bags at $26 each. Store the total as `station_total`.
+**1. The order.** Turn `"$21.00"` into a number called `price`.
 
 ```python exercise
-station_total = ...
+from_file = "$21.00"
+price = ...
 ```
 
 <!-- check
-check("Question 1", lambda: station_total == 208, "Multiply 8 by 26")
+check("Question 1", lambda: price == 21.0 and not isinstance(price, str), 'Remove the $ with .replace("$", ""), then put float( ) around it')
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-station_total = 8 * 26
+from_file = "$21.00"
+price = float(from_file.replace("$", ""))
 ```
 </details>
 
-**2.** Turn the text `"$21.00"` into a number called `decaf_price`.
+**2. The expense.** Turn `"42 dollars"` into a number called `amount`.
 
 ```python exercise
-raw = "$21.00"
-decaf_price = ...
+from_file = "42 dollars"
+amount = ...
 ```
 
 <!-- check
-check("Question 2", lambda: decaf_price == 21.0 and not isinstance(decaf_price, str), "Replace the $ with nothing, then use float()")
+check("Question 2", lambda: amount == 42 and not isinstance(amount, str), 'Replace " dollars" with nothing, then use float()')
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-raw = "$21.00"
-decaf_price = float(raw.replace("$", ""))
+from_file = "42 dollars"
+amount = float(from_file.replace(" dollars", ""))
 ```
 </details>
 
-**3.** Tidy `"  hARBOUR "` into `Harbour`.
+**3. The booking.** Tidy `" Yes"` into `yes` and store it in `confirmed`.
 
 ```python exercise
-messy = "  hARBOUR "
-tidy = ...
+from_file = " Yes"
+confirmed = ...
 ```
 
 <!-- check
-check("Question 3", lambda: tidy == "Harbour", "Use .strip() and then .capitalize()")
+check("Question 3", lambda: confirmed == "yes", "Use .strip() and then .lower()")
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-messy = "  hARBOUR "
-tidy = messy.strip().capitalize()
+from_file = " Yes"
+confirmed = from_file.strip().lower()
 ```
 </details>
 
 ## Test yourself
 
-Say what each one prints before you open it.
+Say what each one shows before you open it.
 
 <details>
 <summary>1. <code>print("10" + "5")</code></summary>
 
-`105`. They are both text, so `+` joins them.
+`105`. Both are text, so they are stuck together.
 </details>
 
 <details>
-<summary>2. <code>print("Decaf".lower())</code></summary>
+<summary>2. <code>print(float("10") + float("5"))</code></summary>
 
-`decaf`
+`15.0`. Now they are numbers.
 </details>
 
 <details>
-<summary>3. After <code>a = 5</code>, <code>b = a * 2</code>, <code>a = 100</code>, what is <code>b</code>?</summary>
+<summary>3. <code>print("PAID".lower())</code></summary>
 
-`10`. It was worked out when `a` was 5.
+`paid`
 </details>
 
 <details>
 <summary>4. What is wrong with <code>unit price = 18.50</code>?</summary>
 
-A name can't contain a space. Use `unit_price`.
+A name can't have a space. Use `unit_price`.
 </details>
 
 <details>
-<summary>5. <code>float("1,250.00")</code> gives an error. Why, and what fixes it?</summary>
+<summary>5. <code>float("1,250")</code> gives an error. Why?</summary>
 
-The comma. Use `float("1,250.00".replace(",", ""))`.
+The comma. Remove it first: `float("1,250".replace(",", ""))`.
 </details>
 
 ## Practice work
 
-Write an invoice line. Start with these three pieces of text, exactly as they might arrive from a form:
+Write an invoice line. These three values arrived from a form, exactly like this:
 
 ```python exercise
-customer_typed = "  mina's "
+customer_typed = "  Mina's Bakery "
 quantity_typed = "4"
 price_typed = "$21.00"
 
+customer = ...
+quantity = ...
+price = ...
 invoice = ...
 ```
 
-Make `invoice` say `Mina's: 4 bags at $21.00 = $84.00`. Clean each piece first, then build the sentence with an f-string.
+Make `invoice` say `Mina's Bakery owes $84.00`. Clean one value at a time and print it before you go to the next.
 
 <!-- check
-check("Practice work", lambda: invoice == "Mina's: 4 bags at $21.00 = $84.00", "Clean each value on its own line, print it, then build the sentence. Use :.2f for the money")
+check("Practice work", lambda: invoice == "Mina's Bakery owes $84.00", "Clean each value on its own line first. For the money, write ${quantity * price:.2f}")
 -->
 
 <details>
 <summary>See one solution</summary>
 
 ```python solution
-customer_typed = "  mina's "
+customer_typed = "  Mina's Bakery "
 quantity_typed = "4"
 price_typed = "$21.00"
 
-customer = customer_typed.strip().capitalize()
-quantity = int(quantity_typed)
+customer = customer_typed.strip()
+quantity = float(quantity_typed)
 price = float(price_typed.replace("$", ""))
-invoice = f"{customer}: {quantity} bags at ${price:.2f} = ${quantity * price:.2f}"
+invoice = f"{customer} owes ${quantity * price:.2f}"
 ```
 </details>
 
 **You have done it well if** it still works when you change the three values at the top.
+
+Next you will do this to a whole file at once.

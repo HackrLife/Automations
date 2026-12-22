@@ -495,7 +495,17 @@ Keep keys out of your files. In n8n they go into credentials. In Python they go 
 
 ## Write the commands
 
-This is the Python version, one step at a time. If a command is new to you, look at [chapter 4](../foundations/04-python-first-steps.md), [chapter 5](../foundations/05-python-doing-the-work.md) or the [cheat sheet](../foundations/python-cheatsheet.txt). To run each step and see its result, open the [step-by-step notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/news-tracker/notebook.ipynb).
+**You don't have to be able to write this code to use it.** It is longer than anything in chapter 5, and it does the same three steps:
+
+| Chapter 5 | Here | The part that does it |
+| --- | --- | --- |
+| **Read** a file | Read the news from Google | `fetch_feed`, `pull_headlines` |
+| **Pick** the rows | Score the headlines and ask if the score is 7 or more | `score_by_words` or `ask_model` |
+| **Save** a file | Write a message and send it | `write_message`, `post_to_slack` |
+
+**What you change:** only the settings at the top. If this is your first time, read "The settings" below, then go to [Wire up the nodes](#wire-up-the-nodes) and come back when you are curious.
+
+The rest of this section explains the Python one step at a time. The [cheat sheet](../foundations/python-cheatsheet.txt) covers the basics. To run each step and see its result, open the [step-by-step notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/news-tracker/notebook.ipynb).
 
 ### The settings
 
@@ -512,7 +522,7 @@ MAX_HEADLINES = 25
 ```
 <!-- end -->
 
-`SETTINGS` is a dictionary, with labels on the left and values on the right. `topic` is written the way you would say it. `search_queries` holds several searches with commas between them. `companies` is only printed in the alert.
+`SETTINGS` is one row of data, like the JSON in chapter 1, with labels on the left and facts on the right. `topic` is written the way you would say it. `search_queries` holds several searches with commas between them. `companies` is only printed in the alert.
 
 Everything you might change sits here, so you never have to hunt through the code for a stray 7.
 

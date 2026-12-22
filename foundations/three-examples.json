@@ -1,0 +1,516 @@
+{
+  "name": "Three examples to copy and one to finish",
+  "nodes": [
+    {
+      "name": "Click to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "1. The order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "customer",
+              "name": "customer",
+              "value": "The Daily Grind",
+              "type": "string"
+            },
+            {
+              "id": "quantity",
+              "name": "quantity",
+              "value": 12,
+              "type": "number"
+            },
+            {
+              "id": "unit_price",
+              "name": "unit_price",
+              "value": 18.5,
+              "type": "number"
+            },
+            {
+              "id": "paid",
+              "name": "paid",
+              "value": "no",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "1. Not paid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "question",
+              "leftValue": "={{ $json.paid }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "no"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "1. Reminder",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        740,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "value": "={{ $json.customer }} owes ${{ $json.quantity * $json.unit_price }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "2. The expense",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "item",
+              "name": "item",
+              "value": "Taxi to the airport",
+              "type": "string"
+            },
+            {
+              "id": "amount",
+              "name": "amount",
+              "value": 42,
+              "type": "number"
+            },
+            {
+              "id": "claimed",
+              "name": "claimed",
+              "value": "no",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "2. Not claimed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        500,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "question",
+              "leftValue": "={{ $json.claimed }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "no"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "2. To claim",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        740,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "value": "=Please claim ${{ $json.amount }} for: {{ $json.item }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "3. The booking",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "client",
+              "name": "client",
+              "value": "Priya",
+              "type": "string"
+            },
+            {
+              "id": "service",
+              "name": "service",
+              "value": "haircut",
+              "type": "string"
+            },
+            {
+              "id": "date",
+              "name": "date",
+              "value": "2026-11-06",
+              "type": "string"
+            },
+            {
+              "id": "confirmed",
+              "name": "confirmed",
+              "value": "no",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "3. Not confirmed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        500,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "question",
+              "leftValue": "={{ $json.confirmed }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "no"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "3. Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        740,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "value": "=Hi {{ $json.client }}, is your {{ $json.service }} on {{ $json.date }} still on?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "4. The library book",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        600
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "borrower",
+              "name": "borrower",
+              "value": "Sam",
+              "type": "string"
+            },
+            {
+              "id": "book",
+              "name": "book",
+              "value": "Dune",
+              "type": "string"
+            },
+            {
+              "id": "days_late",
+              "name": "days_late",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "returned",
+              "name": "returned",
+              "value": "no",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "4. Not returned?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        500,
+        600
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "question",
+              "leftValue": "={{ $json.returned }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "no"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "4. Your turn",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        740,
+        600
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "value": "CHANGE ME",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Click to run": {
+      "main": [
+        [
+          {
+            "node": "1. The order",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "2. The expense",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "3. The booking",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "4. The library book",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. The order": {
+      "main": [
+        [
+          {
+            "node": "1. Not paid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Not paid?": {
+      "main": [
+        [
+          {
+            "node": "1. Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. The expense": {
+      "main": [
+        [
+          {
+            "node": "2. Not claimed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Not claimed?": {
+      "main": [
+        [
+          {
+            "node": "2. To claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. The booking": {
+      "main": [
+        [
+          {
+            "node": "3. Not confirmed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Not confirmed?": {
+      "main": [
+        [
+          {
+            "node": "3. Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. The library book": {
+      "main": [
+        [
+          {
+            "node": "4. Not returned?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Not returned?": {
+      "main": [
+        [
+          {
+            "node": "4. Your turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -2,11 +2,80 @@
 
 [Course home](../COURSE.md) · Back: [Chapter 1](01-what-is-data.md) · Next: [Chapter 3, cleaning data](03-cleaning-data.md)
 
-**Time:** 25 minutes · **You need:** a spreadsheet
+**Time:** 40 minutes · **You need:** a spreadsheet
 
 ## Why this matters
 
 An automation runs while you are asleep. If two people keep two versions of a list, it will use one of them, and you may not find out which until a customer rings. Good housekeeping costs a few minutes and prevents most of that.
+
+## Copy these three first
+
+People write notes for themselves, and a program can't follow them. Here are three real-looking notes and the tidy row each should become. Copy the tidy version of each, and ask the same question every time: **how many facts are in this box?** One box gets one fact.
+
+### Example 1: an order
+
+| Messy | | |
+| --- | --- | --- |
+| Corner Cup (Sam, 0400 000 000) | 6 House | $111 paid |
+
+The first box holds three facts, the second holds two, and so does the third.
+
+| order_id | customer | contact | phone | product | quantity | total | paid |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Corner Cup | Sam | 0400 000 000 | House Blend | 6 | 111 | yes |
+
+### Example 2: an expense
+
+| Messy | |
+| --- | --- |
+| Taxi Wed + coffee | 42 + 5.50 (taxi claimed) |
+
+This is two expenses squeezed into one row. Two things happened, so it needs two rows.
+
+| expense_id | date | item | amount | claimed |
+| --- | --- | --- | --- | --- |
+| 1 | 2026-11-04 | Taxi | 42 | yes |
+| 2 | 2026-11-04 | Coffee | 5.50 | no |
+
+### Example 3: a booking
+
+| Messy | |
+| --- | --- |
+| Priya haircut | Fri 3pm, coloured red |
+
+The red meant "not confirmed", and only the person who chose the colour knew that. Give it a column.
+
+| booking_id | client | service | date | time | confirmed |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Priya | Haircut | 2026-11-06 | 15:00 | no |
+
+### What was the same each time?
+
+- One fact in each box.
+- One row for each thing that happened.
+- Labels a stranger would understand.
+- A number at the front, so that you can always say which row you mean.
+- Nothing left in a colour, a bracket or somebody's memory.
+
+### Example 4: you fill the gaps
+
+| Messy | |
+| --- | --- |
+| Dune - Sam (sam@example.com) | 3 days late!! |
+
+| loan_id | book | borrower | ______ | days_late | returned |
+| --- | --- | --- | --- | --- | --- |
+| 1 | ______ | ______ | sam@example.com | ______ | ______ |
+
+<details>
+<summary>See the answer</summary>
+
+| loan_id | book | borrower | email | days_late | returned |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Dune | Sam | sam@example.com | 3 | no |
+
+"Late" tells you it isn't back, so `returned` is `no`.
+</details>
 
 ## Theory
 
@@ -44,6 +113,25 @@ A data dictionary is a short list of what each column holds and what is allowed.
 | `quantity` | Bags ordered | Number | 1 to 500 | No |
 | `unit_price` | Price of one bag in dollars | Number | 1 to 200 | No |
 | `paid` | Whether we have the money | Yes or no | yes, no | Yes |
+
+The same thing for an expense:
+
+| Column | Meaning | Type | Allowed | Can be empty? |
+| --- | --- | --- | --- | --- |
+| `date` | The day I paid | Date | Year-month-day | No |
+| `item` | What I bought | Text | Any | No |
+| `amount` | What it cost in dollars | Number | 1 to 5000 | No |
+| `claimed` | Whether I have asked for it back | Yes or no | yes, no | No |
+
+And for a booking:
+
+| Column | Meaning | Type | Allowed | Can be empty? |
+| --- | --- | --- | --- | --- |
+| `client` | First name | Text | Any | No |
+| `service` | What they booked | Text | Haircut, Beard trim, Colour | No |
+| `date` | The day of the booking | Date | Year-month-day | No |
+| `price` | Price in dollars | Number | 10 to 300 | No |
+| `confirmed` | Whether they replied to say yes | Yes or no | yes, no | No |
 
 It takes ten minutes to write. In the next chapter it becomes the list of rules for cleaning, and in the use cases it tells you what to ask a model for.
 

@@ -1,10 +1,20 @@
 # Learn automation with n8n and Python
 
-A free course for people who have never written code. You start with what data is, learn enough Python and n8n to read what is going on, then build automations that solve real problems at work.
+A free course for people who have never written a line of code. You learn what data is, then just enough Python and n8n to run a data pipeline: read a file, change it and save the result. After that you build automations that solve real problems at work.
+
+## How every chapter teaches
+
+You learn by copying first, the way you learn to cook.
+
+1. **Copy three.** Three finished examples of the same thing: an order, an expense and a booking. The same three stories run through every foundation chapter.
+2. **Finish one.** A fourth example with gaps to fill.
+3. **Learn the words.** The explanation comes once you have already done it.
+4. **Practise and test yourself.** Every question has an answer to open.
+5. **Do your own.** You pick one table from your own life in chapter 1 and carry it all the way to chapter 6.
 
 ## Two ways to use it
 
-**Learn it.** Work through the chapters in order. Each one has theory, guided practice, a test with answers, and practice work with a solution.
+**Learn it.** Work through the chapters in order. Nothing assumes that you know something we haven't covered.
 
 **Just use it.** Every use case comes ready to run, and the starting versions are free:
 
@@ -17,12 +27,12 @@ Neither one uses AI, so there are no keys and no credits to spend. You also don'
 
 | Chapter | You will be able to | Time |
 | --- | --- | --- |
-| 1. [What data is](foundations/01-what-is-data.md) | Look at any table and say what each part means | 25 min |
-| 2. [Looking after data](foundations/02-looking-after-data.md) | Set up a sheet that people and programs can both use | 25 min |
-| 3. [Cleaning data](foundations/03-cleaning-data.md) | Find what is wrong in a messy file and decide whether to fix it or flag it | 40 min |
-| 4. [First steps in Python](foundations/04-python-first-steps.md) | Name values, tidy text and build a sentence | 45 min |
-| 5. [Making Python do the work](foundations/05-python-doing-the-work.md) | Go through a list, make decisions and write a small program | 60 min |
-| 6. [First steps in n8n](foundations/06-n8n-first-steps.md) | Run a workflow, read it and build a small one | 45 min |
+| 1. [What data is](foundations/01-what-is-data.md) | Turn a sentence into a table and into JSON | 40 min |
+| 2. [Looking after data](foundations/02-looking-after-data.md) | Turn messy notes into a sheet a program can use | 40 min |
+| 3. [Cleaning data](foundations/03-cleaning-data.md) | Decide what to keep, fix or flag in a messy file | 50 min |
+| 4. [First steps in Python](foundations/04-python-first-steps.md) | Use four small skills to do a sum, tidy text and write a sentence | 45 min |
+| 5. [Your first data pipeline](foundations/05-python-doing-the-work.md) | Read a file, pick the rows you want and save a new one | 60 min |
+| 6. [First steps in n8n](foundations/06-n8n-first-steps.md) | Build the same pipeline by joining boxes, with no code | 60 min |
 
 Chapters 4 and 5 are also notebooks that mark your answers and give you a hint. Keep the [Python cheat sheet](foundations/python-cheatsheet.txt) beside you.
 
@@ -39,7 +49,7 @@ Each use case follows the order you would use at work:
 3. **Run it free first:** see it work before you build it
 4. **Build the data:** what you need, where it comes from and how to clean it
 5. **Set it up**
-6. **Write the commands:** the Python, with every command explained
+6. **Write the commands:** the Python, with every command explained. You can use it without being able to write it
 7. **Wire up the nodes:** the same thing in n8n
 8. **Run it:** practice data first, then real data, then on a timer
 
