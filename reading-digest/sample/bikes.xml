@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Practice feed: every post here is made up</title><link>https://example.com/bikes</link><description>For learning</description>
+<item><title>Best winter gloves</title><link>https://example.com/bikes/gloves</link><pubDate>Tue, 03 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;Warm hands brake better.&lt;/p&gt;</description></item>
+<item><title>How to fix a flat tyre</title><link>https://example.com/bikes/tyre</link><pubDate>Sun, 08 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;Take the wheel off first. Then look for the hole.&lt;/p&gt;</description></item>
+<item><title>A quiet ride by the river</title><link>https://example.com/bikes/river</link><pubDate>Sat, 07 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;The path is flat all the way. It is good for children.&lt;/p&gt;</description></item>
+<item><title>Bike lights that last</title><link>https://example.com/bikes/lights</link><pubDate>Mon, 09 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;Charge them every Sunday. A full charge lasts one week.&lt;/p&gt;</description></item>
+<item><title>Shops that rent bikes</title><link>https://example.com/bikes/rent</link><pubDate>Fri, 06 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;Some are open at weekends.&lt;/p&gt;</description></item>
+</channel></rss>

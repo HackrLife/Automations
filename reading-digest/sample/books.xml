@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Practice feed: every post here is made up</title><link>https://example.com/books</link><description>For learning</description>
+<item><title>A story about a lost dog</title><link>https://example.com/books/dog</link><pubDate>Sun, 08 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;The dog walks home across a whole country. Bring a tissue.&lt;/p&gt;</description></item>
+<item><title>Books for rainy days</title><link>https://example.com/books/rain</link><pubDate>Wed, 04 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;Pick a long one.&lt;/p&gt;</description></item>
+<item><title>The best new mystery</title><link>https://example.com/books/mystery</link><pubDate>Mon, 09 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;A cake goes missing at a party. Everybody is hungry.&lt;/p&gt;</description></item>
+<item><title>Poems to read aloud</title><link>https://example.com/books/poems</link><pubDate>Sat, 07 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;Short ones work best. Read them slowly.&lt;/p&gt;</description></item>
+<item><title>How to start a book club</title><link>https://example.com/books/club</link><pubDate>Mon, 02 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;Ask three friends.&lt;/p&gt;</description></item>
+</channel></rss>

@@ -1,0 +1,26 @@
+{
+  "id": "reading-digest",
+  "name": "Reading Digest",
+  "summary": "Every morning, reads a website's feed, writes one plain sentence about each of the five newest posts and emails you the list.",
+  "version": "1.0.0",
+  "workflow_name": "Summarise new blog posts from an RSS feed with Gemini and email me",
+  "file": "workflow.json",
+  "apps": [
+    "Schedule Trigger",
+    "RSS Read",
+    "Limit",
+    "Code",
+    "Basic LLM Chain",
+    "Google Gemini",
+    "Gmail"
+  ],
+  "credentials": [
+    "Google Gemini",
+    "Gmail"
+  ],
+  "tested": "2026-12-23",
+  "tutorial": "https://www.hackrlife.com/p/rss-ai-email-digest-n8n",
+  "first_published": "https://www.hackrlife.com/p/rss-ai-email-digest-n8n",
+  "first_published_date": "2026-11-18",
+  "status": "ready"
+}

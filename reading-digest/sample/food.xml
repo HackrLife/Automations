@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Practice feed: every post here is made up</title><link>https://example.com/food</link><description>For learning</description>
+<item><title>Soup in twenty minutes</title><link>https://example.com/food/soup</link><pubDate>Mon, 09 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;You need one pot and five vegetables. Carrots make it sweet.&lt;/p&gt;</description></item>
+<item><title>How to cut an onion</title><link>https://example.com/food/onion</link><pubDate>Thu, 05 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;Keep the root on. It holds the onion together.&lt;/p&gt;</description></item>
+<item><title>Bread with no kneading</title><link>https://example.com/food/bread</link><pubDate>Sun, 08 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;Time does the work for you. Leave the dough to rest overnight.&lt;/p&gt;</description></item>
+<item><title>My favourite spoon</title><link>https://example.com/food/spoon</link><pubDate>Sun, 01 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;It is made of wood.&lt;/p&gt;</description></item>
+<item><title>Three ways with eggs</title><link>https://example.com/food/eggs</link><pubDate>Sat, 07 Nov 2026 08:00:00 +0000</pubDate><description>&lt;p&gt;Boil them or scramble them or bake them. All three are quick.&lt;/p&gt;</description></item>
+</channel></rss>

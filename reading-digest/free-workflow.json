@@ -1,0 +1,260 @@
+{
+  "name": "Make a reading note from a website for free, with no accounts",
+  "nodes": [
+    {
+      "name": "Click to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Every morning at 7",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Change your settings here",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        100
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "feed",
+              "name": "feed",
+              "value": "https://raw.githubusercontent.com/HackrLife/Automations/main/reading-digest/sample/space.xml",
+              "type": "string"
+            },
+            {
+              "id": "last_read",
+              "name": "last_read",
+              "value": "2026-11-06",
+              "type": "string"
+            },
+            {
+              "id": "how_many",
+              "name": "how_many",
+              "value": 2,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Read the website",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        460,
+        100
+      ],
+      "parameters": {
+        "url": "={{ $json.feed }}",
+        "options": {}
+      }
+    },
+    {
+      "name": "Newest first",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        680,
+        100
+      ],
+      "parameters": {
+        "type": "simple",
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "isoDate",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Only new posts",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        900,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "new",
+              "leftValue": "={{ $json.isoDate.slice(0, 10) > $('Change your settings here').first().json.last_read }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Keep the first few",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        100
+      ],
+      "parameters": {
+        "maxItems": "={{ $('Change your settings here').first().json.how_many }}",
+        "keep": "firstItems"
+      }
+    },
+    {
+      "name": "Write my note",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        100
+      ],
+      "parameters": {
+        "jsCode": "// Keep the first sentence of each post, then join everything into one note\nconst posts = $input.all().map(item => item.json).filter(post => post.title);\nconst firstSentence = text => {\n  const tidy = String(text || '').replace(/\\s+/g, ' ').trim();\n  const end = tidy.indexOf('. ');\n  return end === -1 ? tidy : tidy.slice(0, end + 1);\n};\nconst blocks = posts.map(post => [post.title, firstSentence(post.contentSnippet), post.link].join('\\n'));\nconst note = posts.length === 0\n  ? 'Nothing new to read today.'\n  : ['New posts for you: ' + posts.length, ...blocks].join('\\n\\n');\nreturn [{ json: { note } }];"
+      }
+    },
+    {
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -240
+      ],
+      "parameters": {
+        "width": 500,
+        "height": 200,
+        "content": "## Free to run\nNo accounts, no keys, no AI. Press run, then open **Write my note**.\n\nIt starts with a made-up website. To follow a real one, open **Change your settings here** and change `feed` to the address of its feed, and `last_read` to a recent day."
+      }
+    }
+  ],
+  "connections": {
+    "Click to run": {
+      "main": [
+        [
+          {
+            "node": "Change your settings here",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every morning at 7": {
+      "main": [
+        [
+          {
+            "node": "Change your settings here",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Change your settings here": {
+      "main": [
+        [
+          {
+            "node": "Read the website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the website": {
+      "main": [
+        [
+          {
+            "node": "Newest first",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newest first": {
+      "main": [
+        [
+          {
+            "node": "Only new posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only new posts": {
+      "main": [
+        [
+          {
+            "node": "Keep the first few",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep the first few": {
+      "main": [
+        [
+          {
+            "node": "Write my note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

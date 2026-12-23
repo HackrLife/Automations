@@ -1,0 +1,183 @@
+{
+  "name": "Summarise new blog posts from an RSS feed with Gemini and email me",
+  "nodes": [
+    {
+      "name": "Every morning at 7am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Read the RSS feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "url": "https://blog.n8n.io/rss/",
+        "options": {}
+      }
+    },
+    {
+      "name": "Keep the 5 newest posts",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "maxItems": 5,
+        "keep": "firstItems"
+      }
+    },
+    {
+      "name": "Combine posts into one list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const posts = $input.all().map((item, i) => {\n  const post = item.json;\n  const snippet = (post.contentSnippet || '').slice(0, 400);\n  return (i + 1) + '. ' + post.title + '\\n' + post.link + '\\n' + snippet;\n});\nreturn [{ json: { postCount: posts.length, postList: posts.join('\\n\\n') } }];"
+      }
+    },
+    {
+      "name": "Summarise the posts with AI",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1200,
+        300
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Below are {{ $json.postCount }} blog posts. For each post write three lines: the number and the title, then the link, then one plain sentence that says what the post is about. Leave a blank line between posts. After the last post add one line starting \"Common thread:\" that names what the posts have in common. Use British spelling, plain words and no hype. Write plain text only, no markdown.\n\n{{ $json.postList }}"
+      }
+    },
+    {
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        520
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      }
+    },
+    {
+      "name": "Email me the digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        300
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "you@example.com",
+        "subject": "=Your morning reading digest for {{ $now.toFormat(\"d MMMM yyyy\") }}",
+        "emailType": "text",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every morning at 7am": {
+      "main": [
+        [
+          {
+            "node": "Read the RSS feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the RSS feed": {
+      "main": [
+        [
+          {
+            "node": "Keep the 5 newest posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep the 5 newest posts": {
+      "main": [
+        [
+          {
+            "node": "Combine posts into one list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine posts into one list": {
+      "main": [
+        [
+          {
+            "node": "Summarise the posts with AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarise the posts with AI": {
+      "main": [
+        [
+          {
+            "node": "Email me the digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarise the posts with AI",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
