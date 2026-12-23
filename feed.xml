@@ -18,6 +18,13 @@
   <enclosure url="https://raw.githubusercontent.com/HackrLife/Automations/main/receipts-tracker/workflow.json" type="application/json" length="13200"/>
 </item>
 <item>
+  <title>Page Watch 1.0.0</title>
+  <link>https://github.com/HackrLife/Automations/tree/main/page-watch</link>
+  <guid isPermaLink="false">page-watch@1.0.0</guid>
+  <description>Every morning, compares web pages with the copies it saved the day before and emails you a short note about what changed.</description>
+  <enclosure url="https://raw.githubusercontent.com/HackrLife/Automations/main/page-watch/workflow.json" type="application/json" length="13462"/>
+</item>
+<item>
   <title>Calendar Day Plan 1.0.0</title>
   <link>https://github.com/HackrLife/Automations/tree/main/calendar-day-plan</link>
   <guid isPermaLink="false">calendar-day-plan@1.0.0</guid>
