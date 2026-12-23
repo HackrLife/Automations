@@ -1009,15 +1009,27 @@ Every box is a step you already know:
 | Your alert | 🔔 |
 | Your update | 😴 |
 
-It arrives set to computer chips. **Make it Maya's.** Open **Change your settings here** and type:
+It arrives set to computer chips. **Make it Maya's.** Open **Change your settings here** and change these:
 
 | Setting | Coffee | Petrol | Flights |
 | --- | --- | --- | --- |
 | topic | coffee prices | petrol prices | flight prices |
-| search_queries | coffee prices, coffee beans | petrol prices, oil prices | flight prices, air fares |
+| search_queries | coffee prices | petrol prices | flight prices |
 | companies | leave it empty | leave it empty | leave it empty |
 
-Leave `alert_at` at 7. The clue words that come with it are fine to start with.
+Then swap its clue words for yours. Copy these two lines, one into `up_words` and one into `down_words`:
+
+```
+up, rise, rises, jump, jumps, higher, shortage, rising, rose, climb, climbs, soar, soars, surge, surges, raise, raises, record
+```
+
+```
+down, fall, falls, drop, drops, lower, cheaper, falling, fell, plunge, plunges, slump, slumps, sink, sinks, cut, cuts, glut
+```
+
+Leave `alert_at` at 7. Run it, open **Score the mood by counting words** and look at `key_signal`. It should give the same thumbs as your notebook, if you run them close together.
+
+**Why the words matter.** The first time we tried this for coffee, we left the computer chip words in and searched for "coffee beans" as well. It said **10 out of 10**. It had found stories about coffee machines, and one that said "Coffee company **wins** $10K". Winning is good news for chip makers. It says nothing about the price of beans. Your search and your clue words have to fit your question.
 
 **Put it on a timer.** Add a **Schedule Trigger**, choose Weeks, Monday, 7am, and join it to **Change your settings here**. Then switch the workflow on. [Chapter 10](../foundations/10-n8n-run-it-by-itself.md) shows you how.
 
@@ -1129,7 +1141,13 @@ Not yet. Three clues are too few. Read the headlines.
 </details>
 
 <details>
-<summary>8. The bell rings. Should Maya spend all her money on beans?</summary>
+<summary>8. You search for "coffee" in place of "coffee prices". What could go wrong?</summary>
+
+You will get stories about coffee machines, new cafes and recipes. They aren't about the price, and some will have clue words in them by accident.
+</details>
+
+<details>
+<summary>9. The bell rings. Should Maya spend all her money on beans?</summary>
 
 No. She should read the headlines first. The bell means "have a look".
 </details>
