@@ -1,0 +1,27 @@
+{
+  "id": "page-watch",
+  "name": "Page Watch",
+  "summary": "Every morning, compares web pages with the copies it saved the day before and emails you a short note about what changed.",
+  "version": "1.0.0",
+  "workflow_name": "Check web pages daily, summarise changes with Gemini and email me",
+  "file": "workflow.json",
+  "apps": [
+    "Schedule Trigger",
+    "HTTP Request",
+    "Data table",
+    "Code",
+    "Filter",
+    "Basic LLM Chain",
+    "Google Gemini",
+    "Gmail"
+  ],
+  "credentials": [
+    "Google Gemini",
+    "Gmail"
+  ],
+  "tested": "2026-12-23",
+  "tutorial": "https://www.hackrlife.com/p/competitor-page-watch-openai-n8n",
+  "first_published": "https://www.hackrlife.com/p/competitor-page-watch-openai-n8n",
+  "first_published_date": "2026-11-28",
+  "status": "ready"
+}

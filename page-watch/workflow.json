@@ -1,0 +1,428 @@
+{
+  "name": "Check web pages daily, summarise changes with Gemini and email me",
+  "nodes": [
+    {
+      "name": "Every morning at 7am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        200,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "List the pages to watch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const pages = [\n  { pageName: 'Rival Roasters pricing', url: 'https://example.com/pricing' },\n  { pageName: 'Rival Roasters blog', url: 'https://example.org/blog' },\n  { pageName: 'Bean Box features', url: 'https://example.net/features' },\n  { pageName: 'Bean Box careers', url: 'https://example.com/careers' }\n];\n\nreturn pages.map(page => ({ json: page }));"
+      }
+    },
+    {
+      "name": "Fetch each page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        640,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 20000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Load saved copies",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        860,
+        300
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_TABLE_ID"
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Find the pages that changed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const pages = $('List the pages to watch').all().map(item => item.json);\nconst fetched = $('Fetch each page').all();\nconst saved = {};\nfor (const row of $('Load saved copies').all()) {\n  if (row.json.url) saved[row.json.url] = row.json;\n}\n\nfunction toText(html) {\n  return String(html || '')\n    .replace(/<(script|style)[\\s\\S]*?<\\/\\1>/gi, ' ')\n    .replace(/<(nav|header|footer)[\\s\\S]*?<\\/\\1>/gi, ' ')\n    .replace(/<\\/?(br|p|div|li|ul|ol|h[1-6]|tr|section|article)\\b[^>]*>/gi, '\\n')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&(amp|#38);/g, '&')\n    .split('\\n')\n    .map(line => line.replace(/\\s+/g, ' ').trim())\n    .filter(Boolean)\n    .join('\\n');\n}\n\nconst checkedAt = new Date().toISOString();\n\nreturn pages.map((page, i) => {\n  const response = fetched[i] ? fetched[i].json : {};\n  const base = { pageName: page.pageName, url: page.url, checkedAt };\n\n  if (response.error || typeof response.data !== 'string') {\n    const reason = response.error && response.error.message ? response.error.message : 'No page content came back';\n    return { json: { ...base, status: 'failed', reason } };\n  }\n\n  const pageText = toText(response.data).slice(0, 20000);\n  const previous = saved[page.url];\n\n  if (!previous) return { json: { ...base, status: 'new', pageText } };\n  if (previous.pageText === pageText) return { json: { ...base, status: 'unchanged', pageText } };\n\n  const oldLines = new Set(String(previous.pageText).split('\\n'));\n  const newLines = new Set(pageText.split('\\n'));\n  const added = [...newLines].filter(line => !oldLines.has(line)).slice(0, 40).join('\\n');\n  const removed = [...oldLines].filter(line => !newLines.has(line)).slice(0, 40).join('\\n');\n\n  return { json: { ...base, status: 'changed', pageText, added, removed } };\n});"
+      }
+    },
+    {
+      "name": "Skip pages that failed",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1300,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              },
+              "rightValue": "failed"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Save the latest copy",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1520,
+        180
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_TABLE_ID"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "url",
+              "condition": "eq",
+              "keyValue": "={{ $json.url }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "url": "={{ $json.url }}",
+            "pageName": "={{ $json.pageName }}",
+            "pageText": "={{ $json.pageText }}",
+            "checkedAt": "={{ $json.checkedAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pageName",
+              "displayName": "pageName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pageText",
+              "displayName": "pageText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "checkedAt",
+              "displayName": "checkedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Keep only changed pages",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1300,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "changed"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Summarise each change with Gemini",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1520,
+        420
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Page: {{ $json.pageName }} ({{ $json.url }})\n\nLines that are new on the page:\n{{ $json.added || \"(none)\" }}\n\nLines that are no longer on the page:\n{{ $json.removed || \"(none)\" }}",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "You watch competitor web pages for a small business owner. You are given the lines that appeared and disappeared on one page since yesterday. In at most three short bullet points, say in plain English what changed, putting anything about prices, plans, offers, product names or hiring first. Quote exact numbers. Ignore dates, cookie notices, visitor counters and menu links. If the change is only small wording, reply with the single line \"Minor wording change only.\" Do not guess why the change was made."
+            }
+          ]
+        }
+      },
+      "retryOnFail": true
+    },
+    {
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1460,
+        620
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      }
+    },
+    {
+      "name": "Build the email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        420
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const changed = $('Keep only changed pages').all().map(item => item.json);\nconst summaries = $input.all().map(item => item.json.text || '');\nconst everything = $('Find the pages that changed').all().map(item => item.json);\nconst failed = everything.filter(page => page.status === 'failed');\nconst firstSeen = everything.filter(page => page.status === 'new');\n\nconst sections = changed.map((page, i) => page.pageName + '\\n' + page.url + '\\n' + summaries[i].trim());\n\nlet body = changed.length + ' of ' + everything.length + ' watched pages changed since the last check.\\n\\n' + sections.join('\\n\\n');\n\nif (firstSeen.length) {\n  body += '\\n\\nSaved for the first time (nothing to compare yet):\\n' + firstSeen.map(page => '- ' + page.pageName).join('\\n');\n}\nif (failed.length) {\n  body += '\\n\\nCould not be checked today:\\n' + failed.map(page => '- ' + page.pageName + ': ' + page.reason).join('\\n');\n}\n\nreturn [{ json: { subject: 'Page watch: ' + changed.length + ' change' + (changed.length === 1 ? '' : 's') + ' today', body } }];"
+      }
+    },
+    {
+      "name": "Email me the changes",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1960,
+        420
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "you@example.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every morning at 7am": {
+      "main": [
+        [
+          {
+            "node": "List the pages to watch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List the pages to watch": {
+      "main": [
+        [
+          {
+            "node": "Fetch each page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch each page": {
+      "main": [
+        [
+          {
+            "node": "Load saved copies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load saved copies": {
+      "main": [
+        [
+          {
+            "node": "Find the pages that changed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the pages that changed": {
+      "main": [
+        [
+          {
+            "node": "Skip pages that failed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Keep only changed pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip pages that failed": {
+      "main": [
+        [
+          {
+            "node": "Save the latest copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep only changed pages": {
+      "main": [
+        [
+          {
+            "node": "Summarise each change with Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarise each change with Gemini": {
+      "main": [
+        [
+          {
+            "node": "Build the email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarise each change with Gemini",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the email": {
+      "main": [
+        [
+          {
+            "node": "Email me the changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

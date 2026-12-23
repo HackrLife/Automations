@@ -1,0 +1,312 @@
+{
+  "name": "Watch a web page for changes for free, with no accounts",
+  "nodes": [
+    {
+      "name": "Click to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Every morning at 7",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Change your settings here",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        100
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "page_name",
+              "name": "page_name",
+              "value": "Juice stand",
+              "type": "string"
+            },
+            {
+              "id": "address",
+              "name": "address",
+              "value": "https://raw.githubusercontent.com/HackrLife/Automations/main/page-watch/sample/juice-yesterday.html",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Make a memory",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        100
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "page_watch_memory",
+        "columns": {
+          "column": [
+            {
+              "name": "page_name",
+              "type": "string"
+            },
+            {
+              "name": "copy",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      }
+    },
+    {
+      "name": "Read the page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Change your settings here').first().json.address }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "page"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Look up the old copy",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "page_watch_memory"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "page_name",
+              "condition": "eq",
+              "keyValue": "={{ $('Change your settings here').first().json.page_name }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Write my report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        100
+      ],
+      "parameters": {
+        "jsCode": "// Turn the page into lines, then compare it with the old copy\nconst name = $('Change your settings here').first().json.page_name;\nconst lines = $('Read the page').first().json.page\n  .replace(/<(head|script|style|nav|header|footer)\\b[\\s\\S]*?<\\/\\1>/gi, ' ')\n  .replace(/<\\/?(br|p|div|li|ul|ol|h[1-6]|tr|section|article)\\b[^>]*>/gi, '\\n')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, \"'\").replace(/&quot;/g, '\"')\n  .split('\\n').map(line => line.replace(/\\s+/g, ' ').trim()).filter(Boolean);\nconst saved = $input.first().json.copy || '';\nconst old = saved.split('\\n');\nlet report;\nif (lines.length === 0) report = name + ': the page came back empty, so I kept the old copy';\nelse if (!saved) report = name + ': first look, nothing to compare yet';\nelse {\n  const added = lines.filter(line => !old.includes(line)).map(line => '  New: ' + line);\n  const gone = old.filter(line => !lines.includes(line)).map(line => '  Gone: ' + line);\n  report = added.length + gone.length === 0\n    ? name + ': nothing changed'\n    : [name + ': something changed', ...added, ...gone].join('\\n');\n}\nreturn [{ json: { page_name: name, report, copy: lines.length ? lines.join('\\n') : saved } }];"
+      }
+    },
+    {
+      "name": "Remember today's copy",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "page_watch_memory"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "page_name",
+              "condition": "eq",
+              "keyValue": "={{ $('Change your settings here').first().json.page_name }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "page_name": "={{ $json.page_name }}",
+            "copy": "={{ $json.copy }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "page_name",
+              "displayName": "page_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "copy",
+              "displayName": "copy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -260
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 220,
+        "content": "## Free to run\nNo accounts, no keys, no AI. It keeps its memory in a small table inside your own n8n.\n\n1. Press run. **Write my report** says it is the first look.\n2. Open **Change your settings here** and change `yesterday` to `today` in the address.\n3. Press run again and read the report."
+      }
+    }
+  ],
+  "connections": {
+    "Click to run": {
+      "main": [
+        [
+          {
+            "node": "Change your settings here",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every morning at 7": {
+      "main": [
+        [
+          {
+            "node": "Change your settings here",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Change your settings here": {
+      "main": [
+        [
+          {
+            "node": "Make a memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make a memory": {
+      "main": [
+        [
+          {
+            "node": "Read the page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the page": {
+      "main": [
+        [
+          {
+            "node": "Look up the old copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up the old copy": {
+      "main": [
+        [
+          {
+            "node": "Write my report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write my report": {
+      "main": [
+        [
+          {
+            "node": "Remember today's copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
