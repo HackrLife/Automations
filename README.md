@@ -17,6 +17,7 @@ Want to skip the learning? Each use case has a notebook where you only fill in b
 <!-- automations:start -->
 | Automation | What it does | Apps | Version | Lesson | Tutorial | Download |
 | --- | --- | --- | --- | --- | --- | --- |
+| [Calendar Day Plan](calendar-day-plan/) | Every weekday at 7 in the morning, reads today's Google Calendar and emails you a short list in time order. | Schedule Trigger, Google Calendar, Code, Gmail | 1.0.0 | [Lesson](calendar-day-plan/learn.md) | [Tutorial](https://www.hackrlife.com/p/google-calendar-day-plan-email-n8n) | [workflow.json](https://raw.githubusercontent.com/HackrLife/Automations/main/calendar-day-plan/workflow.json) |
 | [Contact Form](contact-form/) | Tidies every message from your contact form, saves it in one Google Sheet and emails you, so that Reply goes straight to the sender. | n8n Form, Edit Fields, Google Sheets, Gmail | 1.0.0 | [Lesson](contact-form/learn.md) | [Tutorial](https://www.hackrlife.com/p/contact-form-google-sheets-email-n8n) | [workflow.json](https://raw.githubusercontent.com/HackrLife/Automations/main/contact-form/workflow.json) |
 | [News Tracker](news-tracker/) | Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns. | Schedule Trigger, HTTP Request, Code, Basic LLM Chain, Google Gemini, If, Slack | 1.2.0 | [Lesson](news-tracker/learn.md) | [Tutorial](https://www.hackrlife.com/p/news-tracker-n8n) | [workflow.json](https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json) |
 <!-- automations:end -->

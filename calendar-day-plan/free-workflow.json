@@ -1,0 +1,220 @@
+{
+  "name": "Write my day from a calendar for free, with no accounts",
+  "nodes": [
+    {
+      "name": "Click to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Every weekday at 7",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 0 7 * * 1-5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "What day is it?",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        100
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "today",
+              "name": "today",
+              "value": "2026-11-09",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Practice calendar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        100
+      ],
+      "parameters": {
+        "jsCode": "// A made-up calendar. Change it, or add your own in the same shape.\nconst calendar = [\n  {\n    \"date\": \"2026-11-09\",\n    \"start\": \"13:00\",\n    \"end\": \"14:00\",\n    \"what\": \"Fix the tap for Mrs Park\",\n    \"where\": \"12 Hill Street\"\n  },\n  {\n    \"date\": \"2026-11-10\",\n    \"start\": \"09:00\",\n    \"end\": \"10:00\",\n    \"what\": \"New sink for Joe\",\n    \"where\": \"3 Lake Road\"\n  },\n  {\n    \"date\": \"2026-11-09\",\n    \"start\": \"08:30\",\n    \"end\": \"10:00\",\n    \"what\": \"Leaking pipe at the school\",\n    \"where\": \"School Lane\"\n  },\n  {\n    \"date\": \"2026-11-09\",\n    \"start\": \"\",\n    \"end\": \"\",\n    \"what\": \"Order new parts\",\n    \"where\": \"\"\n  }\n];\nreturn calendar.map(event => ({ json: event }));"
+      }
+    },
+    {
+      "name": "Keep only today",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        680,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "today",
+              "leftValue": "={{ $json.date }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "={{ $('What day is it?').first().json.today }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "name": "Put it in time order",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        900,
+        100
+      ],
+      "parameters": {
+        "type": "simple",
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "start",
+              "order": "ascending"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Write my day",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        100
+      ],
+      "parameters": {
+        "jsCode": "// Each event becomes one line, then the lines become one message\nconst events = $input.all().map(item => item.json).filter(event => event.what);\nconst lines = events.map(event => {\n  const when = event.start === '' ? 'All day' : event.start + ' to ' + event.end;\n  const where = event.where === '' ? '' : ' (' + event.where + ')';\n  return '- ' + when + ': ' + event.what + where;\n});\nconst message = events.length === 0\n  ? 'Good morning. There is nothing in the calendar today.'\n  : ['Good morning. Things today: ' + events.length, ...lines].join('\\n');\nreturn [{ json: { message } }];"
+      }
+    },
+    {
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -240
+      ],
+      "parameters": {
+        "width": 480,
+        "height": 190,
+        "content": "## Free to run\nNo accounts, no keys, no AI. Press run, then open **Write my day**.\n\nIt pretends that today is 9 November 2026, so that the made-up calendar has something in it. To use the real date, open **What day is it?** and change `today`."
+      }
+    }
+  ],
+  "connections": {
+    "Click to run": {
+      "main": [
+        [
+          {
+            "node": "What day is it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every weekday at 7": {
+      "main": [
+        [
+          {
+            "node": "What day is it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What day is it?": {
+      "main": [
+        [
+          {
+            "node": "Practice calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Practice calendar": {
+      "main": [
+        [
+          {
+            "node": "Keep only today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep only today": {
+      "main": [
+        [
+          {
+            "node": "Put it in time order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Put it in time order": {
+      "main": [
+        [
+          {
+            "node": "Write my day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

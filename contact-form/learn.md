@@ -1263,4 +1263,4 @@ You can now make a helper that keeps every message in one book and tells somebod
 
 - **Use it:** [the notebook with boxes](https://colab.research.google.com/github/HackrLife/Automations/blob/main/contact-form/run.ipynb), or [the free n8n file](free-workflow.json)
 - **Go deeper:** [the full version](workflow.json) adds Google Sheets and Gmail, and [the script](contact_form.py) is there for you to read
-- **Next use case:** an email each morning with today's calendar (coming)
+- **Next use case:** [know your day before it starts](../calendar-day-plan/learn.md), one short list of what is on today

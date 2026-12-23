@@ -4,6 +4,13 @@
 <link>https://github.com/HackrLife/Automations</link>
 <description>Free, tested n8n workflows from HackrLife, each with an importable JSON file.</description>
 <item>
+  <title>Calendar Day Plan 1.0.0</title>
+  <link>https://github.com/HackrLife/Automations/tree/main/calendar-day-plan</link>
+  <guid isPermaLink="false">calendar-day-plan@1.0.0</guid>
+  <description>Every weekday at 7 in the morning, reads today's Google Calendar and emails you a short list in time order.</description>
+  <enclosure url="https://raw.githubusercontent.com/HackrLife/Automations/main/calendar-day-plan/workflow.json" type="application/json" length="3546"/>
+</item>
+<item>
   <title>Contact Form 1.0.0</title>
   <link>https://github.com/HackrLife/Automations/tree/main/contact-form</link>
   <guid isPermaLink="false">contact-form@1.0.0</guid>
