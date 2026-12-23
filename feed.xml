@@ -32,6 +32,13 @@
   <enclosure url="https://raw.githubusercontent.com/HackrLife/Automations/main/reading-digest/workflow.json" type="application/json" length="4483"/>
 </item>
 <item>
+  <title>Blog Drafts 1.0.0</title>
+  <link>https://github.com/HackrLife/Automations/tree/main/blog-drafts</link>
+  <guid isPermaLink="false">blog-drafts@1.0.0</guid>
+  <description>Turns one blog post into a LinkedIn post, an X post, an X thread and a newsletter blurb for you to check. It never posts anything.</description>
+  <enclosure url="https://raw.githubusercontent.com/HackrLife/Automations/main/blog-drafts/workflow.json" type="application/json" length="14874"/>
+</item>
+<item>
   <title>News Tracker 1.2.0</title>
   <link>https://github.com/HackrLife/Automations/tree/main/news-tracker</link>
   <guid isPermaLink="false">news-tracker@1.2.0</guid>
