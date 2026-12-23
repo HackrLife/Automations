@@ -34,6 +34,6 @@ AI can misread a receipt. Compare a few rows with the real receipts each month.
 
 ## Tested
 
-The free version was run in n8n and gives the same answer as the Python script.
+@@T@@
 
 The published version used OpenAI. This file uses Google Gemini. Steps 3, 4, 5 and 7 were run with Gemini on four made-up emails on 23 December 2026: it logged two receipts, marked one with no total to check, and skipped an advert. The Gmail and Google Sheets steps were not run again.

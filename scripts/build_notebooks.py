@@ -39,7 +39,7 @@ RUN_NOTEBOOKS = {
     "calendar-day-plan-run.md": ("calendar-day-plan/run.ipynb", "calendar-day-plan/calendar_day_plan.py", "calendar-day-plan/sample/plumber.csv"),
     "contact-form-run.md": ("contact-form/run.ipynb", "contact-form/contact_form.py", "contact-form/sample/dogs.csv"),
     "reading-digest-run.md": ("reading-digest/run.ipynb", "reading-digest/reading_digest.py", "reading-digest/sample/space.csv"),
-    "receipts-tracker-run.md": ("receipts-tracker/run.ipynb", "receipts-tracker/receipts_tracker.py", "receipts-tracker/sample/painter.txt"),
+    "receipts-tracker-run.md": ("receipts-tracker/run.ipynb", "receipts-tracker/receipts_tracker.py", "receipts-tracker/sample/november.txt"),
     "blog-drafts-run.md": ("blog-drafts/run.ipynb", "blog-drafts/blog_drafts.py", "blog-drafts/sample/bread.txt"),
     "page-watch-run.md": ("page-watch/run.ipynb", "page-watch/page_watch.py", "page-watch/sample/juice-yesterday.txt"),
     "news-tracker-run.md": ("news-tracker/run.ipynb", "news-tracker/news_tracker.py", None),

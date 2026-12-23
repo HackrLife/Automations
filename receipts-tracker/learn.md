@@ -1096,7 +1096,7 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
             {
               "id": "receipts",
               "name": "receipts",
-              "value": "Paint Palace\nDate: 2026-11-02\nRed paint: 4.50\nBlue paint: 4.50\nTotal: 9.00\n\nBrush Shop\nDate: 2026-11-03\nSmall brush: 3.00\nSubtotal: 3.00\nTax: 0.30\nTotal: 3.30\n\nParty Town\nDate: 2026-11-05\nGlitter: 6.20\nTOTAL: $6.20\n\nBook Nook\nDate: 2026-11-06\nDrawing book\nSee page 2 for the price",
+              "value": "Northside Print Co\nTax invoice 10482\nDate: 02/11/2026\n500 business cards $86.00\nCourier $12.50\nSubtotal $98.50\nGST $9.85\nTotal $108.35\n-----\nPixelbay Stock Photos\nReceipt PB-77310\nDate: 4 Nov 2026\n10 image pack, monthly plan US$29.00\nTotal US$29.00\n-----\nHarbour Coworking\nInvoice HC-2291\nInvoice date: 5 Nov 2026\nHot desk, 8 days at $38.50\nGST included $28.00\nAmount paid $308.00\n-----\nCedar Office Supplies\nOrder 559120\nDate: 09/11/2026\nA3 paper, 2 reams $31.90\nUSB-C hub $64.95\nTotal $96.85",
               "type": "string"
             }
           ]
@@ -1113,11 +1113,11 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
         0
       ],
       "parameters": {
-        "jsCode": "// An empty line means a new receipt\nconst text = $input.first().json.receipts.replace(/\\r/g, '').trim();\nreturn text.split(/\\n\\s*\\n/).map(receipt => ({ json: { receipt: receipt.trim() } }));"
+        "jsCode": "// A line of dashes means a new receipt\nconst text = $input.first().json.receipts.replace(/\\r/g, '').trim();\nreturn text.split(/\\n-{5,}\\n/).map(receipt => ({ json: { receipt: receipt.trim() } }));"
       }
     },
     {
-      "name": "Read shop, date and total",
+      "name": "Read supplier, date and total",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -1125,7 +1125,7 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
         0
       ],
       "parameters": {
-        "jsCode": "// Find the line that starts with a word, then take the last word on it\nconst lastWord = (receipt, word) => {\n  const line = receipt.split('\\n').find(row => row.toLowerCase().startsWith(word)) || '';\n  return line.trim().split(/\\s+/).pop();\n};\nreturn $input.all().map(item => {\n  const receipt = item.json.receipt;\n  const date = lastWord(receipt, 'date');\n  const total = Number(lastWord(receipt, 'total').replace(/[$,]/g, '')) || 0;\n  const status = total === 0 || date === '' ? 'check' : 'ok';\n  return { json: { date, shop: receipt.split('\\n')[0], total, status } };\n});"
+        "jsCode": "// The words that a date line or a total line can start with. Add your own here\nconst dateWords = ['date', 'invoice date', 'order date'];\nconst totalWords = ['total', 'amount paid', 'amount due'];\nconst findLine = (receipt, words) =>\n  receipt.split('\\n').find(line => words.some(word => line.toLowerCase().startsWith(word))) || '';\nconst readDate = line => {\n  const text = line.split(':').pop().trim();\n  for (const shape of ['d/M/yyyy', 'd MMM yyyy', 'd MMMM yyyy', 'yyyy-MM-dd']) {\n    const date = DateTime.fromFormat(text, shape, { locale: 'en-GB' });\n    if (date.isValid) return date.toFormat('yyyy-MM-dd');\n  }\n  return '';\n};\nreturn $input.all().map(item => {\n  const receipt = item.json.receipt;\n  const totalLine = findLine(receipt, totalWords);\n  const date = readDate(findLine(receipt, dateWords));\n  const total = Number(totalLine.split('$').pop().replace(/,/g, '')) || 0;\n  let check = '';\n  if (total === 0) check = 'no total found';\n  else if (totalLine.includes('US$')) check = 'in US dollars';\n  else if (date === '') check = 'no date found';\n  return { json: { date, supplier: receipt.split('\\n')[0], total, check } };\n});"
       }
     },
     {
@@ -1152,7 +1152,7 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
         110
       ],
       "parameters": {
-        "jsCode": "// Add up the good rows and name the ones a person should look at\nconst rows = $input.all().map(item => item.json);\nconst spent = rows.filter(row => row.status === 'ok').reduce((sum, row) => sum + row.total, 0);\nconst lines = [\n  'Receipts: ' + rows.length,\n  'Spent: ' + spent.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),\n  ...rows.filter(row => row.status === 'check').map(row => 'Please check: ' + row.shop)\n];\nreturn [{ json: { summary: lines.join('\\n') } }];"
+        "jsCode": "// Add up the good rows and name the ones a person should look at\nconst rows = $input.all().map(item => item.json);\nconst good = rows.filter(row => row.check === '');\nconst problems = rows.filter(row => row.check !== '');\nconst spent = good.reduce((sum, row) => sum + row.total, 0);\nconst summary = [\n  'Receipts: ' + rows.length,\n  'Spent: $' + spent.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),\n  'To check: ' + problems.length,\n  ...problems.map(row => '  ' + row.supplier + ' (' + row.check + ')')\n].join('\\n');\nreturn [{ json: { summary } }];"
       }
     },
     {
@@ -1166,7 +1166,7 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
       "parameters": {
         "width": 520,
         "height": 200,
-        "content": "## Free to run\nNo accounts, no keys, no AI. Press run, then open **Make a spreadsheet file** to download your list, and **Write my summary** to read the total.\n\nTo use your own, open **Paste your receipts here**. Leave one empty line between receipts."
+        "content": "## Free to run\nNo accounts, no keys, no AI. Press run, then open **Make a spreadsheet file** to download your list, and **Write my summary** to read the total.\n\nTo use your own, open **Paste your receipts here**. Put a line of five dashes between receipts. Dates are read with the day first."
       }
     }
   ],
@@ -1197,14 +1197,14 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
       "main": [
         [
           {
-            "node": "Read shop, date and total",
+            "node": "Read supplier, date and total",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Read shop, date and total": {
+    "Read supplier, date and total": {
       "main": [
         [
           {

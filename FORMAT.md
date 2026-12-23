@@ -60,6 +60,8 @@ One folder each. News Tracker is the model.
 8. **Wire up the boxes:** the free n8n file, and a table that matches each box to a step they know
 9. **Practice**, **Test yourself**, and **Practice work:** one to build for somebody they know
 
+**The explaining is simple. The examples are realistic.** Use the data that a real small business has: invoice numbers, tax lines, mixed date styles, missing fields, odd amounts. Invent the names, but keep the mess. Include the problems that happen in real life, and at least one full-size file, such as a whole month, as well as the small examples done by hand.
+
 Write it so that a child could follow it out loud. Compare each hard idea to something at home. Anything the learner can't be expected to write is given to them as a tool, with a note on what it does.
 
 `lesson.md` is optional. It holds the full script, every node and the AI version, for people who want to go deeper.
