@@ -1,0 +1,406 @@
+{
+  "name": "Log receipt emails to Google Sheets with Gemini and email me weekly totals",
+  "nodes": [
+    {
+      "name": "Every Monday at 8am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get receipt emails from last week",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 50,
+        "simple": false,
+        "filters": {
+          "q": "label:receipts newer_than:7d",
+          "readStatus": "both"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Pull out receipt details with AI",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "text": "=From: {{ $json.from?.text ?? \"\" }}\nSubject: {{ $json.subject ?? \"\" }}\nReceived: {{ $json.date ?? \"\" }}\n\n{{ ($json.text ?? \"\").slice(0, 4000) }}",
+        "schemaType": "fromAttributes",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "is_receipt",
+              "type": "boolean",
+              "description": "true if this email is about something you bought: a receipt, a paid invoice or an order confirmation. false for newsletters and adverts",
+              "required": true
+            },
+            {
+              "name": "total_in_email",
+              "type": "boolean",
+              "description": "true only if the final amount paid is written in the email text itself, not only in an attachment",
+              "required": true
+            },
+            {
+              "name": "vendor",
+              "type": "string",
+              "description": "The business that was paid, short name only",
+              "required": false
+            },
+            {
+              "name": "purchase_date",
+              "type": "string",
+              "description": "Date of the purchase as YYYY-MM-DD",
+              "required": false
+            },
+            {
+              "name": "amount",
+              "type": "number",
+              "description": "Final total paid including tax, as a plain number with no currency symbol",
+              "required": false
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "description": "Three-letter currency code such as AUD, USD, GBP or EUR",
+              "required": false
+            },
+            {
+              "name": "category",
+              "type": "string",
+              "description": "One of: Software (apps, hosting, subscriptions), Travel, Meals, Office, Advertising, Other",
+              "required": false
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You read emails and extract receipt details. Only use facts written in the email. If a value is missing, leave it out rather than guessing.",
+          "batching": {
+            "batchSize": 5,
+            "delayBetweenBatches": 0
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        520
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0
+        }
+      }
+    },
+    {
+      "name": "Check each receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const email = $('Get receipt emails from last week').item.json;\nconst r = $json.output || {};\nconst amount = Number(r.amount);\nlet status = 'logged';\nlet problem = '';\nif ($json.error) { status = 'check'; problem = 'the AI step failed'; }\nelse if (r.is_receipt === false) { status = 'not_receipt'; problem = 'not a receipt'; }\nelse if (r.total_in_email === false) { status = 'check'; problem = 'total not in the email, see the attachment'; }\nelse if (!r.vendor) { status = 'check'; problem = 'no vendor found'; }\nelse if (!Number.isFinite(amount) || amount <= 0) { status = 'check'; problem = 'no total found'; }\nreturn {\n  json: {\n    date: r.purchase_date || String(email.date || '').slice(0, 10),\n    vendor: r.vendor || '',\n    amount: Number.isFinite(amount) ? Math.round(amount * 100) / 100 : 0,\n    currency: String(r.currency || '').toUpperCase(),\n    category: r.category || 'Other',\n    email_subject: email.subject || '',\n    status: status,\n    problem: problem\n  }\n};"
+      }
+    },
+    {
+      "name": "Keep receipts that were read",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "logged"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Add to expense log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1100,
+        180
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Expenses"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.date }}",
+            "Vendor": "={{ $json.vendor }}",
+            "Amount": "={{ $json.amount }}",
+            "Currency": "={{ $json.currency }}",
+            "Category": "={{ $json.category }}",
+            "Email subject": "={{ $json.email_subject }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Vendor",
+              "displayName": "Vendor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email subject",
+              "displayName": "Email subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "name": "Build the weekly summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        420
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows = $input.all().map(i => i.json);\nconst logged = rows.filter(r => r.status === 'logged');\nconst toCheck = rows.filter(r => r.status === 'check');\nconst skipped = rows.filter(r => r.status === 'not_receipt');\nconst totals = {};\nfor (const r of logged) {\n  const cur = r.currency || 'Unknown';\n  if (!totals[cur]) totals[cur] = { total: 0, cats: {} };\n  totals[cur].total += r.amount;\n  totals[cur].cats[r.category] = (totals[cur].cats[r.category] || 0) + r.amount;\n}\nconst fmt = n => n.toFixed(2);\nlet body = 'Receipts from the last 7 days: ' + logged.length + ' logged, ' + toCheck.length + ' to check, ' + skipped.length + ' skipped.\\n';\nfor (const cur of Object.keys(totals)) {\n  body += '\\nTotal ' + cur + ' ' + fmt(totals[cur].total) + '\\n';\n  const cats = Object.entries(totals[cur].cats).sort((a, b) => b[1] - a[1]);\n  for (const [cat, sum] of cats) body += '- ' + cat + ': ' + cur + ' ' + fmt(sum) + '\\n';\n}\nif (logged.length) {\n  body += '\\nLogged:\\n';\n  for (const r of logged) body += '- ' + r.date + ' ' + r.vendor + ', ' + r.currency + ' ' + fmt(r.amount) + ' (' + r.category + ')\\n';\n}\nif (toCheck.length) {\n  body += '\\nPlease check by hand:\\n';\n  for (const r of toCheck) body += '- ' + r.email_subject + ' (' + r.problem + ')\\n';\n}\nconst headline = Object.keys(totals).map(c => c + ' ' + fmt(totals[c].total)).join(' + ') || 'nothing logged';\nreturn [{ json: { subject: 'Weekly spend: ' + headline, body: body, logged: logged.length, to_check: toCheck.length, skipped: skipped.length } }];"
+      }
+    },
+    {
+      "name": "Email me the weekly summary",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        420
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "you@example.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "content": "## Receipts to expense log\nLabel receipt emails \"receipts\" in Gmail. Every Monday this reads the last 7 days, pulls out vendor, date, total, currency and category with AI, adds the clean ones to your Expenses sheet and emails you the totals plus anything it could not read.",
+        "color": 4,
+        "width": 520,
+        "height": 200
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday at 8am": {
+      "main": [
+        [
+          {
+            "node": "Get receipt emails from last week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get receipt emails from last week": {
+      "main": [
+        [
+          {
+            "node": "Pull out receipt details with AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull out receipt details with AI": {
+      "main": [
+        [
+          {
+            "node": "Check each receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check each receipt": {
+      "main": [
+        [
+          {
+            "node": "Keep receipts that were read",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build the weekly summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep receipts that were read": {
+      "main": [
+        [
+          {
+            "node": "Add to expense log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the weekly summary": {
+      "main": [
+        [
+          {
+            "node": "Email me the weekly summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Pull out receipt details with AI",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

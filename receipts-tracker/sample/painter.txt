@@ -1,0 +1,22 @@
+Paint Palace
+Date: 2026-11-02
+Red paint: 4.50
+Blue paint: 4.50
+Total: 9.00
+
+Brush Shop
+Date: 2026-11-03
+Small brush: 3.00
+Subtotal: 3.00
+Tax: 0.30
+Total: 3.30
+
+Party Town
+Date: 2026-11-05
+Glitter: 6.20
+TOTAL: $6.20
+
+Book Nook
+Date: 2026-11-06
+Drawing book
+See page 2 for the price

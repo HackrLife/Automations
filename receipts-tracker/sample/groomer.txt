@@ -1,0 +1,21 @@
+Bubble Bath Co
+Date: 2026-11-02
+Dog shampoo: 7.30
+TOTAL: $7.30
+
+Towel Town
+Date: 2026-11-03
+Two towels: 12.00
+Subtotal: 12.00
+Tax: 1.20
+Total: 13.20
+
+Treat Street
+Date: 2026-11-05
+Dog treats: 4.50
+Total: 4.50
+
+Clip and Co
+Date: 2026-11-06
+Mend the clippers
+Ask for the price at the desk

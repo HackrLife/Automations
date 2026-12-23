@@ -1,0 +1,158 @@
+{
+  "name": "Turn receipts into one tidy list for free, with no accounts",
+  "nodes": [
+    {
+      "name": "Click to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Paste your receipts here",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "receipts",
+              "name": "receipts",
+              "value": "Paint Palace\nDate: 2026-11-02\nRed paint: 4.50\nBlue paint: 4.50\nTotal: 9.00\n\nBrush Shop\nDate: 2026-11-03\nSmall brush: 3.00\nSubtotal: 3.00\nTax: 0.30\nTotal: 3.30\n\nParty Town\nDate: 2026-11-05\nGlitter: 6.20\nTOTAL: $6.20\n\nBook Nook\nDate: 2026-11-06\nDrawing book\nSee page 2 for the price",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "One item for each receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// An empty line means a new receipt\nconst text = $input.first().json.receipts.replace(/\\r/g, '').trim();\nreturn text.split(/\\n\\s*\\n/).map(receipt => ({ json: { receipt: receipt.trim() } }));"
+      }
+    },
+    {
+      "name": "Read shop, date and total",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Find the line that starts with a word, then take the last word on it\nconst lastWord = (receipt, word) => {\n  const line = receipt.split('\\n').find(row => row.toLowerCase().startsWith(word)) || '';\n  return line.trim().split(/\\s+/).pop();\n};\nreturn $input.all().map(item => {\n  const receipt = item.json.receipt;\n  const date = lastWord(receipt, 'date');\n  const total = Number(lastWord(receipt, 'total').replace(/[$,]/g, '')) || 0;\n  const status = total === 0 || date === '' ? 'check' : 'ok';\n  return { json: { date, shop: receipt.split('\\n')[0], total, status } };\n});"
+      }
+    },
+    {
+      "name": "Make a spreadsheet file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        -110
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "expenses.csv"
+        }
+      }
+    },
+    {
+      "name": "Write my summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        110
+      ],
+      "parameters": {
+        "jsCode": "// Add up the good rows and name the ones a person should look at\nconst rows = $input.all().map(item => item.json);\nconst spent = rows.filter(row => row.status === 'ok').reduce((sum, row) => sum + row.total, 0);\nconst lines = [\n  'Receipts: ' + rows.length,\n  'Spent: ' + spent.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),\n  ...rows.filter(row => row.status === 'check').map(row => 'Please check: ' + row.shop)\n];\nreturn [{ json: { summary: lines.join('\\n') } }];"
+      }
+    },
+    {
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -260
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 200,
+        "content": "## Free to run\nNo accounts, no keys, no AI. Press run, then open **Make a spreadsheet file** to download your list, and **Write my summary** to read the total.\n\nTo use your own, open **Paste your receipts here**. Leave one empty line between receipts."
+      }
+    }
+  ],
+  "connections": {
+    "Click to run": {
+      "main": [
+        [
+          {
+            "node": "Paste your receipts here",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste your receipts here": {
+      "main": [
+        [
+          {
+            "node": "One item for each receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item for each receipt": {
+      "main": [
+        [
+          {
+            "node": "Read shop, date and total",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read shop, date and total": {
+      "main": [
+        [
+          {
+            "node": "Make a spreadsheet file",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Write my summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
