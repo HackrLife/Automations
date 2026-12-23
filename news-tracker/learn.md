@@ -590,6 +590,18 @@ def read_news(search):
     return [{"headline": story.findtext("title")} for story in stories[:25]]
 ```
 
+Real reporters use more words than our made-up ones did. Give the helper a few more clues:
+
+```python
+up_words = up_words + ["rising", "rose", "climb", "climbs", "soar", "soars", "surge", "surges", "raise", "raises", "record"]
+down_words = down_words + ["falling", "fell", "plunge", "plunges", "slump", "slumps", "sink", "sinks", "cut", "cuts", "glut"]
+print(len(up_words), "up words and", len(down_words), "down words")
+```
+
+```text
+18 up words and 18 down words
+```
+
 Now the helper reads today's news:
 
 ```python live
@@ -598,10 +610,19 @@ for topic in ["coffee prices", "petrol prices", "flight prices"]:
     up, down = count_thumbs(rows)
     print(ring_or_not(topic, give_score(up, down)))
     print("   ", len(rows), "headlines,", up, "up,", down, "down")
-    print("    First one:", rows[0]["headline"])
+    if up + down < 8:
+        print("    ✋ Careful! Not many clues. Read the headlines before you believe this.")
 ```
 
 Your answer will be different from a friend's, because the news changes. Change the three topics to things you care about and run it again.
+
+### Is that enough to trust?
+
+When we first tried this on real coffee news, the bell rang with a score of 7. It had read 25 headlines and found only **3** clues: 2 up and 1 down. The first headline was about there being plenty of coffee, which usually makes prices go down.
+
+If you ask three people in a school what's for lunch, you might get a silly answer. Ask twenty and you will probably know. That is why the helper now warns you when it has fewer than 8 clues.
+
+**Look at the number of thumbs before you look at the bell.** The n8n version tells you too, in a line called `key_signal`.
 
 ### When the helper gets it wrong
 
@@ -1020,23 +1041,23 @@ rings = 8.2 >= 9
 ```
 </details>
 
-**2. Petrol.** The word `plunge` means a big fall. Add it to `down_words`, so that this headline gets a thumb down.
+**2. Petrol.** The word `tumble` means a big fall. Add it to `down_words`, so that this headline gets a thumb down.
 
 ```python exercise
-new_headline = [{"headline": "Petrol prices plunge"}]
-# add "plunge" to down_words
+new_headline = [{"headline": "Petrol prices tumble"}]
+# add "tumble" to down_words
 ```
 
 <!-- check
-check("Question 2", lambda: count_thumbs(new_headline) == (0, 1), 'down_words.append("plunge")')
+check("Question 2", lambda: count_thumbs(new_headline) == (0, 1), 'down_words.append("tumble")')
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-new_headline = [{"headline": "Petrol prices plunge"}]
-down_words.append("plunge")
+new_headline = [{"headline": "Petrol prices tumble"}]
+down_words.append("tumble")
 ```
 </details>
 
@@ -1102,7 +1123,13 @@ Make the bell harder to ring, such as 8 or 9 in place of 7. Or take out clue wor
 </details>
 
 <details>
-<summary>7. The bell rings. Should Maya spend all her money on beans?</summary>
+<summary>7. The bell rings with 2 up and 1 down, out of 25 headlines. Do you trust it?</summary>
+
+Not yet. Three clues are too few. Read the headlines.
+</details>
+
+<details>
+<summary>8. The bell rings. Should Maya spend all her money on beans?</summary>
 
 No. She should read the headlines first. The bell means "have a look".
 </details>
