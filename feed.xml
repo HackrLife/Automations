@@ -4,6 +4,13 @@
 <link>https://github.com/HackrLife/Automations</link>
 <description>Free, tested n8n workflows from HackrLife, each with an importable JSON file.</description>
 <item>
+  <title>Receipts Tracker 1.0.0</title>
+  <link>https://github.com/HackrLife/Automations/tree/main/receipts-tracker</link>
+  <guid isPermaLink="false">receipts-tracker@1.0.0</guid>
+  <description>Every Monday, reads last week's receipt emails, adds each one to a Google Sheet and emails you the totals, with a list of any it could not read.</description>
+  <enclosure url="https://raw.githubusercontent.com/HackrLife/Automations/main/receipts-tracker/workflow.json" type="application/json" length="13200"/>
+</item>
+<item>
   <title>Calendar Day Plan 1.0.0</title>
   <link>https://github.com/HackrLife/Automations/tree/main/calendar-day-plan</link>
   <guid isPermaLink="false">calendar-day-plan@1.0.0</guid>

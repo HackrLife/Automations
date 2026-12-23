@@ -1,8 +1,37 @@
 {
   "title": "HackrLife Automations",
   "home": "https://github.com/HackrLife/Automations",
-  "count": 4,
+  "count": 5,
   "items": [
+    {
+      "id": "receipts-tracker",
+      "name": "Receipts Tracker",
+      "summary": "Every Monday, reads last week's receipt emails, adds each one to a Google Sheet and emails you the totals, with a list of any it could not read.",
+      "version": "1.0.0",
+      "workflow_name": "Log receipt emails to Google Sheets with Gemini and email me weekly totals",
+      "file": "workflow.json",
+      "apps": [
+        "Schedule Trigger",
+        "Gmail",
+        "Information Extractor",
+        "Google Gemini",
+        "Code",
+        "Filter",
+        "Google Sheets"
+      ],
+      "credentials": [
+        "Google Gemini",
+        "Gmail",
+        "Google Sheets"
+      ],
+      "tested": "2026-12-23",
+      "tutorial": "https://www.hackrlife.com/p/receipts-expense-log-n8n",
+      "first_published": "https://www.hackrlife.com/p/receipts-expense-log-n8n",
+      "first_published_date": "2026-12-05",
+      "status": "ready",
+      "folder": "https://github.com/HackrLife/Automations/tree/main/receipts-tracker",
+      "download": "https://raw.githubusercontent.com/HackrLife/Automations/main/receipts-tracker/workflow.json"
+    },
     {
       "id": "calendar-day-plan",
       "name": "Calendar Day Plan",
