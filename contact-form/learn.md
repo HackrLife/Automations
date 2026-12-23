@@ -709,7 +709,8 @@ Somebody has already joined the boxes, and you only paste them.
 
 1. Open the JSON below and press the copy button in its corner. In Colab, open [the file on GitHub](free-workflow.json) and use the copy button there.
 2. In n8n, make a new workflow. Click the empty space and paste with **Ctrl and V**, or **Cmd and V** on a Mac.
-3. Press run.
+3. This one has two ways to start: the made-up messages, and the real form. Click the small arrow beside the run button and choose **from Click to run**. That is the made-up messages.
+4. Press run.
 
 <details>
 <summary><b>Show the n8n file to copy</b></summary>
@@ -977,7 +978,7 @@ Somebody has already joined the boxes, and you only paste them.
       "parameters": {
         "width": 460,
         "height": 190,
-        "content": "## Free to run\nNo accounts, no keys, no AI. Press run to try the made-up messages, then open **Write me a note**.\n\nTo try the real form, open **Contact form** and copy its test address."
+        "content": "## Free to run\nNo accounts, no keys, no AI. Use the small arrow beside the run button to choose where to start.\n\n**Click to run** tries the made-up messages. **Contact form** opens a real form for you to fill in.\n\nThen open **Write me a note**."
       }
     }
   ],
@@ -1093,12 +1094,13 @@ Almost every box is a step you already know:
 
 ### Try the real form
 
-1. Open the **Contact form** box.
-2. Copy its **Test URL**. That is the web address of your form.
-3. Press **Execute step** or test. Now n8n is waiting for a message.
-4. Open the address in a new tab.
-5. Fill in the form and press **Send**.
-6. Go back to n8n and look at the note.
+1. Click the small arrow beside the run button and choose **from Contact form**.
+2. Press run. Your form opens in a new tab. If it doesn't, open the **Contact form** box and copy its **Test URL** into a new tab.
+3. Fill in the form. Put a space before your name and use some big letters in the email.
+4. Press **Send message**.
+5. Go back to n8n and open **Write me a note**. Your name and email are tidy.
+
+The test form takes one message each time. To send another, press run again.
 
 The form asks for an email and a message. It won't let people leave them out.
 

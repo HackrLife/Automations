@@ -259,7 +259,7 @@
       "parameters": {
         "width": 460,
         "height": 190,
-        "content": "## Free to run\nNo accounts, no keys, no AI. Press run to try the made-up messages, then open **Write me a note**.\n\nTo try the real form, open **Contact form** and copy its test address."
+        "content": "## Free to run\nNo accounts, no keys, no AI. Use the small arrow beside the run button to choose where to start.\n\n**Click to run** tries the made-up messages. **Contact form** opens a real form for you to fill in.\n\nThen open **Write me a note**."
       }
     }
   ],
