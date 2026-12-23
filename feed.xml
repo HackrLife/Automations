@@ -18,6 +18,13 @@
   <enclosure url="https://raw.githubusercontent.com/HackrLife/Automations/main/contact-form/workflow.json" type="application/json" length="6948"/>
 </item>
 <item>
+  <title>Reading Digest 1.0.0</title>
+  <link>https://github.com/HackrLife/Automations/tree/main/reading-digest</link>
+  <guid isPermaLink="false">reading-digest@1.0.0</guid>
+  <description>Every morning, reads a website's feed, writes one plain sentence about each of the five newest posts and emails you the list.</description>
+  <enclosure url="https://raw.githubusercontent.com/HackrLife/Automations/main/reading-digest/workflow.json" type="application/json" length="4483"/>
+</item>
+<item>
   <title>News Tracker 1.2.0</title>
   <link>https://github.com/HackrLife/Automations/tree/main/news-tracker</link>
   <guid isPermaLink="false">news-tracker@1.2.0</guid>
