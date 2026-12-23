@@ -1103,4 +1103,4 @@ You can now make a helper that looks at a calendar and tells somebody what is on
 
 - **Use it:** [the notebook with boxes](https://colab.research.google.com/github/HackrLife/Automations/blob/main/calendar-day-plan/run.ipynb), or [the free n8n file](free-workflow.json)
 - **Go deeper:** [the full n8n version](workflow.json) reads your Google Calendar and emails you the list, and [the script](calendar_day_plan.py) does the job in Python
-- **Next use case:** a short summary of new posts from websites you like (coming)
+- **Next use case:** [read only what is new](../reading-digest/learn.md), one short note about new posts from websites you like
