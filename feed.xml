@@ -4,6 +4,13 @@
 <link>https://github.com/HackrLife/Automations</link>
 <description>Free, tested n8n workflows from HackrLife, each with an importable JSON file.</description>
 <item>
+  <title>Contact Form 1.0.0</title>
+  <link>https://github.com/HackrLife/Automations/tree/main/contact-form</link>
+  <guid isPermaLink="false">contact-form@1.0.0</guid>
+  <description>Tidies every message from your contact form, saves it in one Google Sheet and emails you, so that Reply goes straight to the sender.</description>
+  <enclosure url="https://raw.githubusercontent.com/HackrLife/Automations/main/contact-form/workflow.json" type="application/json" length="6948"/>
+</item>
+<item>
   <title>News Tracker 1.2.0</title>
   <link>https://github.com/HackrLife/Automations/tree/main/news-tracker</link>
   <guid isPermaLink="false">news-tracker@1.2.0</guid>

@@ -64,7 +64,7 @@ Each one also comes with a notebook where you only fill in boxes, and a free n8n
 | | Use case | New skills | |
 | --- | --- | --- | --- |
 | 1 | Keep an eye on the news | Clue words, a score, a bell | **[Start](news-tracker/learn.md)** · [Do it in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/news-tracker/learn.ipynb) · [Fill-in-the-boxes notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/news-tracker/run.ipynb) · [n8n file](news-tracker/free-workflow.json) · [Go deeper](news-tracker/lesson.md) |
-| 2 | Save contact form replies and get an email | Forms, saving rows | Coming · [Tutorial](https://www.hackrlife.com/p/contact-form-google-sheets-email-n8n) |
+| 2 | Never lose a message | Tidying, yes or no questions, spotting repeats | **[Start](contact-form/learn.md)** · [Do it in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/contact-form/learn.ipynb) · [Fill-in-the-boxes notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/contact-form/run.ipynb) · [n8n file](contact-form/free-workflow.json) |
 | 3 | Email yourself today's calendar | Schedules, dates | Coming · [Tutorial](https://www.hackrlife.com/p/google-calendar-day-plan-email-n8n) |
 | 4 | Summarise new posts from any RSS feed | Reading many items at once | Coming · [Tutorial](https://www.hackrlife.com/p/rss-ai-email-digest-n8n) |
 | 5 | Turn receipt emails into an expense log | Getting a table out of loose text | Coming · [Tutorial](https://www.hackrlife.com/p/receipts-expense-log-n8n) |

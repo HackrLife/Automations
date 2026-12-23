@@ -1171,4 +1171,4 @@ You can now make a helper that reads the news and tells somebody when to look. H
 
 - **Use it:** [the notebook with boxes](https://colab.research.google.com/github/HackrLife/Automations/blob/main/news-tracker/run.ipynb), or [the free n8n file](free-workflow.json)
 - **Go deeper:** [the full lesson](lesson.md) adds Gemini, Slack and every line of the real script
-- **Next use case:** a contact form that saves every message and tells you about it (coming)
+- **Next use case:** [never lose a message](../contact-form/learn.md), a contact form that tells you when somebody writes

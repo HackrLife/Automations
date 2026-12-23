@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = "https://github.com/HackrLife/Automations/blob/main/"
 RUN_NOTEBOOKS = {
     "clean-your-data.md": ("foundations/clean-your-data.ipynb", "foundations/clean_data.py", "foundations/data/orders_messy.csv"),
+    "contact-form-run.md": ("contact-form/run.ipynb", "contact-form/contact_form.py", "contact-form/sample/dogs.csv"),
     "news-tracker-run.md": ("news-tracker/run.ipynb", "news-tracker/news_tracker.py", None),
 }
 LEARN_SECTIONS = ["## The story", "## Copy these three first", "### Example 4", "## What do we want to know?", "## Build the data",

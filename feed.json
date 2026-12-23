@@ -1,8 +1,33 @@
 {
   "title": "HackrLife Automations",
   "home": "https://github.com/HackrLife/Automations",
-  "count": 1,
+  "count": 2,
   "items": [
+    {
+      "id": "contact-form",
+      "name": "Contact Form",
+      "summary": "Tidies every message from your contact form, saves it in one Google Sheet and emails you, so that Reply goes straight to the sender.",
+      "version": "1.0.0",
+      "workflow_name": "Save contact form replies to Google Sheets and email me",
+      "file": "workflow.json",
+      "apps": [
+        "n8n Form",
+        "Edit Fields",
+        "Google Sheets",
+        "Gmail"
+      ],
+      "credentials": [
+        "Google Sheets",
+        "Gmail"
+      ],
+      "tested": "2026-11-19",
+      "tutorial": "https://www.hackrlife.com/p/contact-form-google-sheets-email-n8n",
+      "first_published": "https://www.hackrlife.com/p/contact-form-google-sheets-email-n8n",
+      "first_published_date": "2026-11-20",
+      "status": "ready",
+      "folder": "https://github.com/HackrLife/Automations/tree/main/contact-form",
+      "download": "https://raw.githubusercontent.com/HackrLife/Automations/main/contact-form/workflow.json"
+    },
     {
       "id": "news-tracker",
       "name": "News Tracker",

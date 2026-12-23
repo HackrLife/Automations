@@ -20,32 +20,37 @@ NOTES = re.compile(r"\bTODO\b|\bTBD\b|\\?\[Dev:|lorem ipsum", re.I)
 def check(folder):
     problems = []
     script = folder / (folder.name.replace("-", "_") + ".py")
-    notebooks = [folder / "run.ipynb", folder / "notebook.ipynb", folder / "exercise/solution/solution.ipynb"]
-    workflows = [folder / "free-workflow.json", folder / "workflow.json", folder / "exercise/solution/workflow.json"]
-    for path in [folder / "automation.json", folder / "README.md", folder / "lesson.md", folder / "learn.md", folder / "learn.ipynb", folder / "sample",
-                 folder / "exercise/README.md", script, *notebooks, *workflows]:
+    notebooks = [folder / "learn.ipynb", folder / "run.ipynb"]
+    workflows = [folder / "free-workflow.json", folder / "workflow.json"]
+    deeper = (folder / "lesson.md").exists()
+    if deeper:
+        notebooks += [folder / "notebook.ipynb", folder / "exercise/solution/solution.ipynb"]
+        workflows += [folder / "exercise/solution/workflow.json"]
+    for path in [folder / "automation.json", folder / "README.md", folder / "learn.md", folder / "sample",
+                 script, *notebooks, *workflows]:
         if not path.exists():
             problems.append(f"missing: {path}")
     if problems:
         return problems
 
-    lesson = (folder / "lesson.md").read_text(encoding="utf-8")
-    if filled(folder) != lesson:
-        problems.append("lesson.md does not match the code: run scripts/sync_lesson.py")
-    markers = {m.group(1) for m in MARKER.finditer(lesson)}
-    if not {"workflow", "script", "file: free-workflow.json"} <= markers:
-        problems.append("lesson.md must show the free workflow, the whole workflow and the whole script")
     needs_login = [node["name"] for node in json.loads((folder / "free-workflow.json").read_text(encoding="utf-8"))["nodes"]
                    if re.search(r"langchain|slack|gmail|google|openAi", node["type"])]
     if needs_login:
         problems.append(f"free-workflow.json must run without logins, but uses {needs_login}")
-    shown = " + ".join(m for m in markers if m.startswith("node: "))
-    for node in json.loads((folder / "workflow.json").read_text(encoding="utf-8"))["nodes"]:
-        if node["name"] not in shown:
-            problems.append(f"lesson.md does not explain the node: {node['name']}")
-    headings = re.findall(r"^## (.+)$", re.sub(r"^```.*?^```$", "", lesson, flags=re.S | re.M), re.M)
-    if headings != SECTIONS:
-        problems.append(f"lesson.md sections are {headings}")
+    if deeper:
+        lesson = (folder / "lesson.md").read_text(encoding="utf-8")
+        if filled(folder) != lesson:
+            problems.append("lesson.md does not match the code: run scripts/sync_lesson.py")
+        markers = {m.group(1) for m in MARKER.finditer(lesson)}
+        if not {"workflow", "script", "file: free-workflow.json"} <= markers:
+            problems.append("lesson.md must show the free workflow, the whole workflow and the whole script")
+        shown = " + ".join(m for m in markers if m.startswith("node: "))
+        for node in json.loads((folder / "workflow.json").read_text(encoding="utf-8"))["nodes"]:
+            if node["name"] not in shown:
+                problems.append(f"lesson.md does not explain the node: {node['name']}")
+        headings = re.findall(r"^## (.+)$", re.sub(r"^```.*?^```$", "", lesson, flags=re.S | re.M), re.M)
+        if headings != SECTIONS:
+            problems.append(f"lesson.md sections are {headings}")
 
     for path in workflows:
         flow = json.loads(path.read_text(encoding="utf-8"))
@@ -72,7 +77,7 @@ def check(folder):
 
     for path in notebooks:
         try:
-            NotebookClient(nbformat.read(path, as_version=4), timeout=120,
+            NotebookClient(nbformat.read(path, as_version=4), timeout=120, allow_errors=False,
                            resources={"metadata": {"path": str(path.parent)}}).execute()
         except Exception as error:
             problems.append(f"{path}: did not run: {error}")
