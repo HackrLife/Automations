@@ -71,7 +71,7 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.3,
       "position": [
-        680,
+        900,
         100
       ],
       "parameters": {
@@ -103,7 +103,7 @@
       "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
       "position": [
-        900,
+        680,
         100
       ],
       "parameters": {
@@ -184,7 +184,7 @@
       "main": [
         [
           {
-            "node": "Keep only today",
+            "node": "Put it in time order",
             "type": "main",
             "index": 0
           }
@@ -195,7 +195,7 @@
       "main": [
         [
           {
-            "node": "Put it in time order",
+            "node": "Write my day",
             "type": "main",
             "index": 0
           }
@@ -206,7 +206,7 @@
       "main": [
         [
           {
-            "node": "Write my day",
+            "node": "Keep only today",
             "type": "main",
             "index": 0
           }

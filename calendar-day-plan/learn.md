@@ -764,7 +764,7 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.3,
       "position": [
-        680,
+        900,
         100
       ],
       "parameters": {
@@ -796,7 +796,7 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
       "type": "n8n-nodes-base.sort",
       "typeVersion": 1,
       "position": [
-        900,
+        680,
         100
       ],
       "parameters": {
@@ -877,7 +877,7 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
       "main": [
         [
           {
-            "node": "Keep only today",
+            "node": "Put it in time order",
             "type": "main",
             "index": 0
           }
@@ -888,7 +888,7 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
       "main": [
         [
           {
-            "node": "Put it in time order",
+            "node": "Write my day",
             "type": "main",
             "index": 0
           }
@@ -899,7 +899,7 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
       "main": [
         [
           {
-            "node": "Write my day",
+            "node": "Keep only today",
             "type": "main",
             "index": 0
           }
@@ -923,11 +923,13 @@ Every box is a step you already know:
 | Every weekday at 7 | The clock |
 | What day is it? | `today` |
 | Practice calendar | `plumber.csv` |
-| Keep only today | Step 2, is it today? |
 | Put it in time order | Step 3, put it in order |
+| Keep only today | Step 2, is it today? |
 | Write my day | Steps 4 and 5, write the lines and the message |
 
-**What you should see.** 4 things come out of **Practice calendar**. 3 are left after **Keep only today**. Then open **Write my day**. It holds one message, with the same list as Example 1.
+**What you should see.** 4 things come out of **Practice calendar**. 3 are left after **Keep only today**. Then open **Write my day**. It holds one message, with the same list as Example 1. You may see `\n` in it. That is where a new line starts.
+
+Here the boxes sort first and pick today second. Either way round gives the same list. We chose this one because n8n's sorting box stops with an error if it gets nothing to sort, and some days have nothing in them.
 
 ### Try another day
 
