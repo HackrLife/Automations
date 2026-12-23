@@ -1374,4 +1374,4 @@ You can now make a helper that looks at a website and tells you only what is new
 
 - **Use it:** [the notebook with boxes](https://colab.research.google.com/github/HackrLife/Automations/blob/main/reading-digest/run.ipynb), or [the free n8n file](free-workflow.json)
 - **Go deeper:** [the full tutorial](https://www.hackrlife.com/p/rss-ai-email-digest-n8n) adds Gemini and Gmail, so that the note comes to you by email
-- **Next use case:** turn receipts into one tidy list (coming)
+- **Next use case:** [turn receipts into one tidy list](../receipts-tracker/learn.md), the shop, the date and the total from every receipt
