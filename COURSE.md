@@ -48,22 +48,22 @@ Chapters 5 to 9 are also notebooks that mark your answers and give you a hint. K
 
 ## Part 2: Use cases
 
-Each use case follows the order you would use at work:
+Fifteen real jobs, taught the same way as the foundations. Each one is a lesson you do in Colab, and it goes in the order you would use at work:
 
-1. **The business need:** who has the problem and what it costs them
-2. **Define the problem:** six questions and one sentence
-3. **Run it free first:** see it work before you build it
-4. **Build the data:** what you need, where it comes from and how to clean it
-5. **Set it up**
-6. **Write the commands:** the Python, with every command explained. You can use it without being able to write it
-7. **Wire up the nodes:** the same thing in n8n
-8. **Run it:** practice data first, then real data, then on a timer
+1. **The story:** who has the problem and what it costs them
+2. **Copy these three first:** do the job by hand before a computer does
+3. **What do we want to know?** The problem, made small enough to solve
+4. **Build the data,** then **set it up**
+5. **Write the commands:** one small step at a time, and your answers are marked
+6. **Run it:** made-up data first, then real data
+7. **Wire up the boxes:** the same thing in n8n
+8. **Practice, a test, and one to build for somebody you know**
 
-Then comes a test, and practice work with solutions.
+Each one also comes with a notebook where you only fill in boxes, and a free n8n file to paste in. Neither needs a login or costs anything.
 
 | | Use case | New skills | |
 | --- | --- | --- | --- |
-| 1 | Track the news on any topic | Feeds, scoring, two routes | **[Start](news-tracker/lesson.md)** · [Notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/news-tracker/run.ipynb) · [n8n file](news-tracker/free-workflow.json) |
+| 1 | Keep an eye on the news | Clue words, a score, a bell | **[Start](news-tracker/learn.md)** · [Do it in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/news-tracker/learn.ipynb) · [Fill-in-the-boxes notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/news-tracker/run.ipynb) · [n8n file](news-tracker/free-workflow.json) · [Go deeper](news-tracker/lesson.md) |
 | 2 | Save contact form replies and get an email | Forms, saving rows | Coming · [Tutorial](https://www.hackrlife.com/p/contact-form-google-sheets-email-n8n) |
 | 3 | Email yourself today's calendar | Schedules, dates | Coming · [Tutorial](https://www.hackrlife.com/p/google-calendar-day-plan-email-n8n) |
 | 4 | Summarise new posts from any RSS feed | Reading many items at once | Coming · [Tutorial](https://www.hackrlife.com/p/rss-ai-email-digest-n8n) |

@@ -22,7 +22,7 @@ def check(folder):
     script = folder / (folder.name.replace("-", "_") + ".py")
     notebooks = [folder / "run.ipynb", folder / "notebook.ipynb", folder / "exercise/solution/solution.ipynb"]
     workflows = [folder / "free-workflow.json", folder / "workflow.json", folder / "exercise/solution/workflow.json"]
-    for path in [folder / "automation.json", folder / "README.md", folder / "lesson.md", folder / "sample",
+    for path in [folder / "automation.json", folder / "README.md", folder / "lesson.md", folder / "learn.md", folder / "learn.ipynb", folder / "sample",
                  folder / "exercise/README.md", script, *notebooks, *workflows]:
         if not path.exists():
             problems.append(f"missing: {path}")

@@ -1,6 +1,8 @@
-# Use case 1: track the news on any topic
+# Go deeper: track the news on any topic
 
-[Course home](../COURSE.md) · Back: [Chapter 10](../foundations/10-n8n-run-it-by-itself.md) · [Exercise](exercise/README.md)
+**New to this? Start with the [beginner lesson](learn.md).** This page goes deeper: Gemini, Slack and every line of the script.
+
+[Course home](../COURSE.md) · Back: [Beginner lesson](learn.md) · [Exercise](exercise/README.md)
 
 **Level:** beginner · **Time:** about 2 hours for everything, 5 minutes to run it
 

@@ -11,6 +11,8 @@ Chapters: any foundations/*.md that contains ```python blocks becomes a notebook
   <!-- setup ... -->   hidden code that runs first in the notebook
   <!-- check ... -->   hidden code that marks the exercise above it
 
+Use cases: every */learn.md becomes a notebook in the same way.
+
 Swap-and-run notebooks: scripts/notebooks/*.md, listed in RUN_NOTEBOOKS.
   ```python form Title   becomes a form, with the code hidden in Colab
   # insert: a, b         is replaced by those functions from the real script
@@ -36,6 +38,9 @@ RUN_NOTEBOOKS = {
     "clean-your-data.md": ("foundations/clean-your-data.ipynb", "foundations/clean_data.py", "foundations/data/orders_messy.csv"),
     "news-tracker-run.md": ("news-tracker/run.ipynb", "news-tracker/news_tracker.py", None),
 }
+LEARN_SECTIONS = ["## The story", "## Copy these three first", "### Example 4", "## What do we want to know?", "## Build the data",
+                  "## Set it up", "## Write the commands", "## Run it", "## Wire up the boxes", "## Practice\n",
+                  "## Test yourself", "## Practice work"]
 PART = re.compile(r"^```python(?P<kind>[^\n]*)\n(?P<code>.*?)^```\n(?:\n```text\n(?P<out>.*?)^```\n)?|<!-- (?P<hidden>setup|check)\n(?P<hcode>.*?)-->\n", re.S | re.M)
 
 
@@ -188,6 +193,14 @@ def main(check):
                 text = examples(text, empty)
             save(chapter.with_suffix(".ipynb"), chapter_notebook(text, folder))
         save(chapter, text)
+    for lesson in sorted(ROOT.glob("*/learn.md")):
+        text = filled_text(lesson.read_text(encoding="utf-8"), lesson.parent, script=lesson.parent / (lesson.parent.name.replace("-", "_") + ".py"))
+        for section in LEARN_SECTIONS:
+            assert section in text, f"{lesson.parent.name}/learn.md has no section called {section.strip('# ')}"
+        with tempfile.TemporaryDirectory() as empty:
+            text = examples(text, empty)
+        save(lesson.with_suffix(".ipynb"), chapter_notebook(text, lesson.parent))
+        save(lesson, text)
     for source, (target, script, practice) in RUN_NOTEBOOKS.items():
         path = ROOT / "scripts" / "notebooks" / source
         if path.exists():

@@ -17,7 +17,7 @@ Want to skip the learning? Each use case has a notebook where you only fill in b
 <!-- automations:start -->
 | Automation | What it does | Apps | Version | Lesson | Tutorial | Download |
 | --- | --- | --- | --- | --- | --- | --- |
-| [News Tracker](news-tracker/) | Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns. | Schedule Trigger, HTTP Request, Code, Basic LLM Chain, Google Gemini, If, Slack | 1.2.0 | [Lesson](news-tracker/lesson.md) | [Tutorial](https://www.hackrlife.com/p/news-tracker-n8n) | [workflow.json](https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json) |
+| [News Tracker](news-tracker/) | Reads Google News on any topic twice a day, scores the mood with AI and posts an alert to Slack when it turns. | Schedule Trigger, HTTP Request, Code, Basic LLM Chain, Google Gemini, If, Slack | 1.2.0 | [Lesson](news-tracker/learn.md) | [Tutorial](https://www.hackrlife.com/p/news-tracker-n8n) | [workflow.json](https://raw.githubusercontent.com/HackrLife/Automations/main/news-tracker/workflow.json) |
 <!-- automations:end -->
 
 ## Import one into n8n
@@ -41,7 +41,8 @@ Every automation is listed in a feed that updates itself whenever a workflow cha
   workflow.json         the n8n workflow, ready to import, with no credentials
   automation.json       name, summary, version, apps, credentials, tutorial link
   README.md             what it does, setup, settings to change, test result
-  lesson.md             the full lesson, where there is one
+  learn.md, learn.ipynb the beginner lesson, done in Colab
+  lesson.md             a deeper lesson, where there is one
   run.ipynb             a notebook where you only fill in boxes
   free-workflow.json    a free n8n version that needs no logins
   notebook.ipynb        the same automation in Python

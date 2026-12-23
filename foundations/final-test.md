@@ -1,6 +1,6 @@
 # Final test
 
-[Course home](../COURSE.md) · Back: [Chapter 10](10-n8n-run-it-by-itself.md) · Next: [the first use case](../news-tracker/lesson.md)
+[Course home](../COURSE.md) · Back: [Chapter 10](10-n8n-run-it-by-itself.md) · Next: [the first use case](../news-tracker/learn.md)
 
 **Time:** about an hour · **You need:** Colab for part 2
 

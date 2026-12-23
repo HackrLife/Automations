@@ -39,30 +39,30 @@ One folder each. News Tracker is the model.
 
 ```
 <automation-id>/
-  lesson.md                  the chapter
+  learn.md, learn.ipynb      the lesson, done in Colab. This is what the course links to
   run.ipynb                  swap-and-run notebook: boxes to fill in, code hidden, free by default
   free-workflow.json         n8n version that runs as soon as it is pasted: no logins, no AI
   workflow.json              the full n8n version, without credentials
-  notebook.ipynb             the Python, step by step
   <automation_id>.py         the Python as a script
   sample/                    synthetic practice data
-  exercise/                  the first practice task, with both solutions
   automation.json, README.md quick reference and version
 ```
 
-Sections, in this order:
+`learn.md` has these sections, in this order. Under each heading, one line in italics says what the step is in everyday words.
 
-1. **The business need:** a person, what the problem costs them, who else has it
-2. **Define the problem:** the six questions, the one-sentence version, when not to build it
-3. **Run it free first:** the notebook, the free JSON, and what the free version gives up
-4. **Build the data:** a data dictionary for what goes in and what comes out, the source, the cleaning, the practice data
-5. **Set it up**
-6. **Write the commands:** a map from the script to read, pick and save, what the learner may change, then every function with a table of its commands. Say plainly that they can run it without being able to write it
-7. **Wire up the nodes:** the full JSON, then every node with its own JSON
-8. **Run it:** practice, real and free, full version, timer, cost, and whether it solved the problem
-9. **Common problems and fixes**
-10. **Test yourself**
-11. **Practice work**
+1. **The story:** a person, a problem and what it costs them, in a few short sentences
+2. **Copy these three first:** three worked examples done by hand, what was the same, and a fourth with gaps
+3. **What do we want to know?** The five questions from chapter 4 and one sentence
+4. **Build the data:** made-up data with answers the learner has already worked out by hand
+5. **Set it up:** tools and settings
+6. **Write the commands:** small steps. Each has three examples and a "Now you try" that is marked
+7. **Run it:** the whole thing, then real data, then where it goes wrong
+8. **Wire up the boxes:** the free n8n file, and a table that matches each box to a step they know
+9. **Practice**, **Test yourself**, and **Practice work:** one to build for somebody they know
+
+Write it so that a child could follow it out loud. Compare each hard idea to something at home. Anything the learner can't be expected to write is given to them as a tool, with a note on what it does.
+
+`lesson.md` is optional. It holds the full script, every node and the AI version, for people who want to go deeper.
 
 ## Rules
 
@@ -80,7 +80,7 @@ Put a marker where it belongs and let the scripts copy it from the real files.
 
 ```
 pip install nbformat nbclient ipykernel
-python scripts/build_notebooks.py               build the notebooks and fill in example output
+python scripts/build_notebooks.py               build the notebooks and lessons and fill in example output
 python scripts/sync_lesson.py news-tracker      copy the real code into a use case
 python scripts/build_notebooks.py --check       check the foundations
 python scripts/check_module.py news-tracker     check a use case
