@@ -1,0 +1,5 @@
+Juice menu
+Apple juice: 2.50
+Orange juice: 3.50
+Mango juice: 4.00
+Open every day

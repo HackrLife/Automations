@@ -1369,4 +1369,4 @@ You can now make a helper that turns one piece of writing into three drafts. Her
 
 - **Use it:** [the notebook with boxes](https://colab.research.google.com/github/HackrLife/Automations/blob/main/blog-drafts/run.ipynb), or [the free n8n file](free-workflow.json)
 - **Go deeper:** [the full tutorial](https://www.hackrlife.com/p/blog-post-to-social-drafts-n8n) adds a web form and Google Gemini, which writes new words for each place
-- **Next use case:** know when a web page changes (coming)
+- **Next use case:** [know when a web page changes](../page-watch/learn.md), what is new, what is gone, and a memory for next time
