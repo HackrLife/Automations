@@ -33,4 +33,4 @@ It sends the five newest posts each day, new or not. The free version only shows
 
 The free version was run in n8n on the practice website, on a real feed and on a day with nothing new. On the practice website it gives the same note as the Python script.
 
-The published version was run from start to finish on 18 November 2026.
+The published version was run from start to finish on 18 November 2026. This file uses Google Gemini where that one used OpenAI. Steps 1 to 5 were run with Gemini on 23 December 2026. The email step was not run again.
