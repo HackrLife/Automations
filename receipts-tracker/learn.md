@@ -1424,4 +1424,4 @@ You can now make a helper that turns loose receipts into one tidy list, and tell
 
 - **Use it:** [the notebook with boxes](https://colab.research.google.com/github/HackrLife/Automations/blob/main/receipts-tracker/run.ipynb), or [the free n8n file](free-workflow.json)
 - **Go deeper:** [the full tutorial](https://www.hackrlife.com/p/receipts-expense-log-n8n) adds Gmail, Gemini and Google Sheets
-- **Next use case:** use case 6, turn one piece of writing into several short ones (coming)
+- **Next use case:** [turn one piece of writing into three](../blog-drafts/learn.md), a short post, a thread and an email from the same words
