@@ -1,5 +1,25 @@
-date,shop,total,status
-2026-11-02,Paint Palace,9.0,ok
-2026-11-03,Brush Shop,3.3,ok
-2026-11-05,Party Town,6.2,ok
-2026-11-06,Book Nook,0,check
+date,supplier,total,check
+2026-11-02,Northside Print Co,108.35,
+2026-11-04,Pixelbay Stock Photos,29.0,in US dollars
+2026-11-05,Harbour Coworking,308.0,
+2026-11-09,Cedar Office Supplies,96.85,
+2026-11-10,City Parking,27.0,
+2026-11-10,Fontworks Library,86.9,
+2026-11-11,Brightlane Hosting,18.0,in US dollars
+2026-11-12,Harbour Coworking,66.0,
+2026-11-12,Swift Courier,38.4,
+2026-11-13,Northside Print Co,253.0,
+,Rail and Ferry Top Up,50.0,no date found
+2026-11-16,Cedar Office Supplies,123.75,
+2026-11-16,Clearline Phone,45.0,
+2026-11-17,Fern Street Cafe,59.38,
+2026-11-18,Studio Insurance Services,0,no total found
+2026-11-18,Pinboard Projects,33.0,
+2026-11-19,Swift Courier,16.9,
+2026-11-20,Lumen Camera Hire,264.0,
+2026-11-23,Cedar Office Supplies,72.95,
+2026-11-24,Northside Print Co,176.55,
+2026-11-26,Harbour Coworking,231.0,
+2026-11-27,Accountsbook Online,35.0,
+2026-11-27,City Parking,18.0,
+2026-11-30,Papertree Books,74.94,

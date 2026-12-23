@@ -4,222 +4,248 @@
 
 **[Open this lesson in Colab](https://colab.research.google.com/github/HackrLife/Automations/blob/main/receipts-tracker/learn.ipynb)** and do it there. You press play, and it marks your answers.
 
-**Time:** about an hour · **Cost:** nothing · **Best after:** chapters 5 to 8
+**Time:** about an hour and a half · **Cost:** nothing · **Best after:** chapters 5 to 8
 
 | Just want to use it? | |
 | --- | --- |
-| [Fill-in-the-boxes notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/receipts-tracker/run.ipynb) | Put in your receipts and press run. No code |
+| [Fill-in-the-boxes notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/receipts-tracker/run.ipynb) | Paste your receipts and press run. No code |
 | [Free n8n file](free-workflow.json) | Paste it into n8n and press run. No logins |
 
 ## The story
 
 *This is the business need: who has a problem, and what it costs them.*
 
-Rosa paints faces at parties. She paints tigers, butterflies and pirates.
+Priya is a freelance graphic designer in Sydney. She buys from printers, couriers, a coworking space and a few online services.
 
-Rosa buys paint, brushes and glitter. She keeps every receipt in a shoebox.
+Every receipt arrives by email, and it stays there.
 
-At the end of the month she tips them all out on the floor. She types them into a list, one by one. It takes the whole evening, and she misses some. Then she does not know how much she has spent.
+Every three months she has to send her figures to her bookkeeper. So she spends a Sunday opening emails. From each one she types three things into a spreadsheet: who she paid, the date and the total.
 
-Let's build her a helper. It will read each receipt and write one row for it. It will add up the money. Then it will tell her which receipts it could not read. ✋
+She misses some. If a business cost is missing from the list, she can't claim it.
 
-Rosa is made up. Lots of people have her problem: a baker, a gardener, a dog groomer.
+Let's build her a helper. It will read the text of each receipt and make one row for it. It will add up the money. It will also tell her which receipts to look at herself.
+
+Priya is made up, and so are all the suppliers. The job is real. A cafe owner has it, and so does a plumber, and so does someone who sells candles online.
+
+This is a lesson about lists. It is not tax advice.
 
 ## Copy these three first
 
 Before we ask a computer to do it, you do it. You only need your eyes and a pencil.
 
-A receipt is loose text. A list is a table. We only need three things from each receipt:
+A receipt is loose text. A list is a table. To get from one to the other, we need three things from each receipt:
 
-- The **shop**
-- The **date**
-- The **total**
+- **Supplier:** who was paid. It is on the first line.
+- **Date:** the day on the receipt.
+- **Total:** all the money, with the tax in it.
 
-We leave everything else behind.
+Real receipts use different words. One says `Total`. Another says `Amount paid`. They write dates in different ways too. One writes `02/11/2026`, and another writes `4 Nov 2026`.
 
-Look out for the word **Subtotal**. That is the price before tax. We want the **Total**, which is what Rosa really paid.
+You will also see `GST`. That is a sales tax in Australia, and it is 10 per cent. Other countries have VAT or sales tax. We want the total with GST in it. The `Subtotal` is the money before GST is added, so we leave it alone.
 
-Some receipts have no total. Do not guess. Put a hand next to them, so that a person takes a look.
+If something is missing or strange, we don't guess. We write the reason in a column called **Check?**, and a person looks at it.
 
-- 👍 We found everything
-- ✋ A person needs to check
+In our tables we write every date as year, month, day. So 2 November 2026 is 2026-11-02.
 
-The dates start with the year, then the month, then the day. So `2026-11-02` is 2 November 2026.
+### Example 1: Priya's design studio
 
-### Example 1: Rosa the face painter
-
-Here are the four receipts in her shoebox.
+Here are four receipts. A line of five dashes sits between them.
 
 ```
-Paint Palace
-Date: 2026-11-02
-Red paint: 4.50
-Blue paint: 4.50
-Total: 9.00
-
-Brush Shop
-Date: 2026-11-03
-Small brush: 3.00
-Subtotal: 3.00
-Tax: 0.30
-Total: 3.30
-
-Party Town
-Date: 2026-11-05
-Glitter: 6.20
-TOTAL: $6.20
-
-Book Nook
-Date: 2026-11-06
-Drawing book
-See page 2 for the price
+Northside Print Co
+Tax invoice 10482
+Date: 02/11/2026
+500 business cards $86.00
+Courier $12.50
+Subtotal $98.50
+GST $9.85
+Total $108.35
+-----
+Pixelbay Stock Photos
+Receipt PB-77310
+Date: 4 Nov 2026
+10 image pack, monthly plan US$29.00
+Total US$29.00
+-----
+Harbour Coworking
+Invoice HC-2291
+Invoice date: 5 Nov 2026
+Hot desk, 8 days at $38.50
+GST included $28.00
+Amount paid $308.00
+-----
+Cedar Office Supplies
+Order 559120
+Date: 09/11/2026
+A3 paper, 2 reams $31.90
+USB-C hub $64.95
+Total $96.85
 ```
 
-Here is the tidy list.
-
-| Shop | Date | Total | OK? |
+| Supplier | Date | Total | Check? |
 | --- | --- | --- | --- |
-| Paint Palace | 2026-11-02 | 9.00 | 👍 ok |
-| Brush Shop | 2026-11-03 | 3.30 | 👍 ok |
-| Party Town | 2026-11-05 | 6.20 | 👍 ok |
-| Book Nook | 2026-11-06 | none | ✋ check |
+| Northside Print Co | 2026-11-02 | 108.35 | |
+| Pixelbay Stock Photos | 2026-11-04 | 29.00 | in US dollars |
+| Harbour Coworking | 2026-11-05 | 308.00 | |
+| Cedar Office Supplies | 2026-11-09 | 96.85 | |
 
-Brush Shop has a Subtotal and a Total. We took the Total. Party Town writes TOTAL in big letters and adds a dollar sign. It still means the total.
+**Sum:** 108.35 + 308.00 + 96.85 = **513.20**. One to check.
 
-**Add up:** 9.00 + 3.30 + 6.20 = **18.50**. Please check Book Nook. ✋
+We left Pixelbay out of the sum. Its bill is in US dollars. It has to be changed into Australian dollars first. Priya can find the right amount on her card statement.
 
-### Example 2: the baker
+### Example 2: a cafe
 
 ```
-Flour Mill
-Date: 2026-11-02
-Flour: 12.00
-Total: 12.00
-
-Egg Farm
-Date: 2026-11-04
-Eggs: 5.50
-Butter: 4.25
-TOTAL: $9.75
-
-Cake Box Co
-Date: 2026-11-04
-Boxes: 8.00
-Subtotal: 8.00
-Tax: 0.80
-Total: 8.80
-
-Oven Fixers
-Date: 2026-11-07
-Mend the oven door
-We will send the price later
+Eastline Coffee Roasters
+Tax invoice 30917
+Date: 02/11/2026
+House blend, 12 kg at $34.00
+Delivery $15.00
+Total $423.00
+-----
+Fresh Fields Produce
+Invoice F-8820
+Date: 3 Nov 2026
+Avocados, 3 trays $87.00
+Spinach, 4 kg $38.00
+Tomatoes, 2 boxes $46.50
+Total $171.50
+-----
+Metro Dairy
+Weekly milk account
+Date: 06/11/2026
+Your invoice is attached as a PDF
+Please pay within 7 days
+-----
+CleanPro Hygiene
+Invoice 4471
+Date: 09/11/2026
+Dishwasher detergent, 20 L $118.00
+Sanitiser, 5 L $42.00
+Subtotal $160.00
+GST $16.00
+Total $176.00
 ```
 
-| Shop | Date | Total | OK? |
+| Supplier | Date | Total | Check? |
 | --- | --- | --- | --- |
-| Flour Mill | 2026-11-02 | 12.00 | 👍 ok |
-| Egg Farm | 2026-11-04 | 9.75 | 👍 ok |
-| Cake Box Co | 2026-11-04 | 8.80 | 👍 ok |
-| Oven Fixers | 2026-11-07 | none | ✋ check |
+| Eastline Coffee Roasters | 2026-11-02 | 423.00 | |
+| Fresh Fields Produce | 2026-11-03 | 171.50 | |
+| Metro Dairy | 2026-11-06 | none | no total found |
+| CleanPro Hygiene | 2026-11-09 | 176.00 | |
 
-**Add up:** 12.00 + 9.75 + 8.80 = **30.55**. Please check Oven Fixers. ✋
+**Sum:** 423.00 + 171.50 + 176.00 = **770.50**. One to check.
 
-### Example 3: the gardener
+Metro Dairy put its total in the PDF. Somebody has to open the PDF to see it.
+
+### Example 3: a plumber
 
 ```
-Seed Shed
-Date: 2026-11-03
-Bean seeds: 2.40
-Carrot seeds: 2.60
-Total: 5.00
-
-Pot Corner
-Date: 2026-11-05
-Big pot: 15.00
-Subtotal: 15.00
-Tax: 1.50
-Total: 16.50
-
-Tool Barn
-Date: 2026-11-06
-Lawn mower: 1,250.00
-TOTAL: $1,250.00
-
-Hose House
-Date: 2026-11-08
-Long hose
-The price is in the attached file
+Trade Pipe and Fittings
+Tax invoice 88213
+Date: 03/11/2026
+Copper pipe, 4 lengths $212.00
+Ball valves, 6 $89.70
+Subtotal $301.70
+GST $30.17
+Total $331.87
+-----
+Westbrook Hot Water
+Invoice WHW-1054
+Invoice date: 5 Nov 2026
+Electric hot water unit, 250 L $1,180.00
+Subtotal $1,180.00
+GST $118.00
+Total $1,298.00
+-----
+Bayside Fuel
+Receipt 0093
+06/11/2026 14:22 Pump 4
+Diesel, 52.10 L at $1.959
+Total $102.06
+-----
+Handy Tool Hire
+Hire agreement 7719
+Date: 09/11/2026
+Drain camera, 1 day $165.00
+Damage cover $14.85
+Total $179.85
 ```
 
-| Shop | Date | Total | OK? |
+| Supplier | Date | Total | Check? |
 | --- | --- | --- | --- |
-| Seed Shed | 2026-11-03 | 5.00 | 👍 ok |
-| Pot Corner | 2026-11-05 | 16.50 | 👍 ok |
-| Tool Barn | 2026-11-06 | 1,250.00 | 👍 ok |
-| Hose House | 2026-11-08 | none | ✋ check |
+| Trade Pipe and Fittings | 2026-11-03 | 331.87 | |
+| Westbrook Hot Water | 2026-11-05 | 1,298.00 | |
+| Bayside Fuel | none | 102.06 | no date found |
+| Handy Tool Hire | 2026-11-09 | 179.85 | |
 
-Look at Tool Barn. There is a comma inside the number. The comma helps people read big numbers.
+**Sum:** 331.87 + 1,298.00 + 179.85 = **1,809.72**. One to check.
 
-**Add up:** 5.00 + 16.50 + 1,250.00 = **1,271.50**. Please check Hose House. ✋
+You may have spotted the date on the Bayside Fuel receipt. It is there, but its line does not start with the word `Date`. Our helper will look for that word, so it will miss this one. A person can see it.
 
 ### What was the same each time?
 
 1. Read one receipt.
-2. Copy the shop from the first line.
-3. Copy the date.
-4. Copy the total. Leave the subtotal behind.
-5. If there is no total, mark it to check.
-6. Do the next one.
-7. Add up the good ones.
+2. Copy the supplier from the first line.
+3. Find the date and write it as year, month, day.
+4. Find the total, and leave the subtotal alone.
+5. If something is missing, or in other money, write why.
+6. Add up the good ones.
 
 That is all the helper will do. If you can do it with a pencil, you can teach a computer to do it.
 
-### Example 4: the dog groomer, and it's your turn
+### Example 4: a candle shop, and it's your turn
 
 ```
-Bubble Bath Co
-Date: 2026-11-02
-Dog shampoo: 7.30
-TOTAL: $7.30
-
-Towel Town
-Date: 2026-11-03
-Two towels: 12.00
-Subtotal: 12.00
-Tax: 1.20
-Total: 13.20
-
-Treat Street
-Date: 2026-11-05
-Dog treats: 4.50
-Total: 4.50
-
-Clip and Co
-Date: 2026-11-06
-Mend the clippers
-Ask for the price at the desk
+Amberlight Wax Supplies
+Tax invoice 2210
+Date: 02/11/2026
+Soy wax, 20 kg $158.00
+Cotton wicks, 500 $41.50
+Subtotal $199.50
+GST $19.95
+Total $219.45
+-----
+Parcelway Shipping
+Receipt 99120
+Date: 4 Nov 2026
+14 parcels, standard post
+Amount paid $131.60
+-----
+Shopfront Cloud
+Invoice SC-5521
+Date: 05/11/2026
+Basic plan, November US$32.00
+Total US$32.00
+-----
+Glassworks Direct
+Order G-1187
+Date: 10/11/2026
+Amber jars, 120 $264.00
+Freight $28.50
+Total $292.50
 ```
 
-| Shop | Date | Total | OK? |
+| Supplier | Date | Total | Check? |
 | --- | --- | --- | --- |
 | ______ | ______ | ______ | ______ |
 | ______ | ______ | ______ | ______ |
 | ______ | ______ | ______ | ______ |
 | ______ | ______ | ______ | ______ |
 
-What do the good ones add up to? Which one needs a person to check it?
+What is the sum? Which one should a person check?
 
 <details>
 <summary>See the answer</summary>
 
-| Shop | Date | Total | OK? |
+| Supplier | Date | Total | Check? |
 | --- | --- | --- | --- |
-| Bubble Bath Co | 2026-11-02 | 7.30 | 👍 ok |
-| Towel Town | 2026-11-03 | 13.20 | 👍 ok |
-| Treat Street | 2026-11-05 | 4.50 | 👍 ok |
-| Clip and Co | 2026-11-06 | none | ✋ check |
+| Amberlight Wax Supplies | 2026-11-02 | 219.45 | |
+| Parcelway Shipping | 2026-11-04 | 131.60 | |
+| Shopfront Cloud | 2026-11-05 | 32.00 | in US dollars |
+| Glassworks Direct | 2026-11-10 | 292.50 | |
 
-7.30 + 13.20 + 4.50 = **25.00**. Please check Clip and Co. ✋
+219.45 + 131.60 + 292.50 = **643.55**. Check Shopfront Cloud, because its bill is in US dollars.
 </details>
 
 ## What do we want to know?
@@ -228,120 +254,314 @@ What do the good ones add up to? Which one needs a person to check it?
 
 Use the five questions from [chapter 4](../foundations/04-plan-a-pipeline.md).
 
-| Question | Rosa's answer |
+| Question | Priya's answer |
 | --- | --- |
-| 1. What goes in? | Receipts, typed as text. An empty line sits between them |
-| 2. What do we look for? | The shop, the date and the total |
-| 3. What do we add? | A mark that says `ok` or `check` |
-| 4. What comes out? | One tidy list and one short summary |
-| 5. When does it run? | At the end of the month, when Rosa presses run |
+| 1. What goes in? | The text of her receipts, with five dashes between them |
+| 2. What do we look for? | The supplier, the date and the total |
+| 3. What do we add? | A reason to check, if something is missing or strange |
+| 4. What comes out? | One list, one sum, and the names of the receipts to check |
+| 5. When does it run? | When she presses run, before she writes to her bookkeeper |
 
-Say it in one breath: **"At the end of the month, read every receipt, make one tidy list, and tell Rosa what she spent and which ones to check."**
+Say it in one breath: **"Read my receipts, make one row for each, add up the money, and tell me which ones to look at myself."**
 
 ## Build the data
 
 *This is what the helper will read.*
 
-We need receipts. We start with made-up ones, because then we already know the right answer. You worked them out with your pencil.
+We need receipts. We start with the ones you just did on paper, because you already know the right answers.
 
-**Run the first cell.** It makes four small files: painter, baker, gardener and groomer. Each file is one shoebox.
+**Run the first cell.** It makes five small files. Four of them are the studio, the cafe, the plumber and the candle shop. The fifth is called `november.txt`, and we will use it later.
 
 <!-- setup
 import csv
+from datetime import datetime
 
 FILES = {
-    "painter.txt": """Paint Palace
-Date: 2026-11-02
-Red paint: 4.50
-Blue paint: 4.50
-Total: 9.00
-
-Brush Shop
-Date: 2026-11-03
-Small brush: 3.00
-Subtotal: 3.00
-Tax: 0.30
-Total: 3.30
-
-Party Town
-Date: 2026-11-05
-Glitter: 6.20
-TOTAL: $6.20
-
-Book Nook
-Date: 2026-11-06
-Drawing book
-See page 2 for the price
+    "studio.txt": """Northside Print Co
+Tax invoice 10482
+Date: 02/11/2026
+500 business cards $86.00
+Courier $12.50
+Subtotal $98.50
+GST $9.85
+Total $108.35
+-----
+Pixelbay Stock Photos
+Receipt PB-77310
+Date: 4 Nov 2026
+10 image pack, monthly plan US$29.00
+Total US$29.00
+-----
+Harbour Coworking
+Invoice HC-2291
+Invoice date: 5 Nov 2026
+Hot desk, 8 days at $38.50
+GST included $28.00
+Amount paid $308.00
+-----
+Cedar Office Supplies
+Order 559120
+Date: 09/11/2026
+A3 paper, 2 reams $31.90
+USB-C hub $64.95
+Total $96.85
 """,
-    "baker.txt": """Flour Mill
-Date: 2026-11-02
-Flour: 12.00
-Total: 12.00
-
-Egg Farm
-Date: 2026-11-04
-Eggs: 5.50
-Butter: 4.25
-TOTAL: $9.75
-
-Cake Box Co
-Date: 2026-11-04
-Boxes: 8.00
-Subtotal: 8.00
-Tax: 0.80
-Total: 8.80
-
-Oven Fixers
-Date: 2026-11-07
-Mend the oven door
-We will send the price later
+    "cafe.txt": """Eastline Coffee Roasters
+Tax invoice 30917
+Date: 02/11/2026
+House blend, 12 kg at $34.00
+Delivery $15.00
+Total $423.00
+-----
+Fresh Fields Produce
+Invoice F-8820
+Date: 3 Nov 2026
+Avocados, 3 trays $87.00
+Spinach, 4 kg $38.00
+Tomatoes, 2 boxes $46.50
+Total $171.50
+-----
+Metro Dairy
+Weekly milk account
+Date: 06/11/2026
+Your invoice is attached as a PDF
+Please pay within 7 days
+-----
+CleanPro Hygiene
+Invoice 4471
+Date: 09/11/2026
+Dishwasher detergent, 20 L $118.00
+Sanitiser, 5 L $42.00
+Subtotal $160.00
+GST $16.00
+Total $176.00
 """,
-    "gardener.txt": """Seed Shed
-Date: 2026-11-03
-Bean seeds: 2.40
-Carrot seeds: 2.60
-Total: 5.00
-
-Pot Corner
-Date: 2026-11-05
-Big pot: 15.00
-Subtotal: 15.00
-Tax: 1.50
-Total: 16.50
-
-Tool Barn
-Date: 2026-11-06
-Lawn mower: 1,250.00
-TOTAL: $1,250.00
-
-Hose House
-Date: 2026-11-08
-Long hose
-The price is in the attached file
+    "plumber.txt": """Trade Pipe and Fittings
+Tax invoice 88213
+Date: 03/11/2026
+Copper pipe, 4 lengths $212.00
+Ball valves, 6 $89.70
+Subtotal $301.70
+GST $30.17
+Total $331.87
+-----
+Westbrook Hot Water
+Invoice WHW-1054
+Invoice date: 5 Nov 2026
+Electric hot water unit, 250 L $1,180.00
+Subtotal $1,180.00
+GST $118.00
+Total $1,298.00
+-----
+Bayside Fuel
+Receipt 0093
+06/11/2026 14:22 Pump 4
+Diesel, 52.10 L at $1.959
+Total $102.06
+-----
+Handy Tool Hire
+Hire agreement 7719
+Date: 09/11/2026
+Drain camera, 1 day $165.00
+Damage cover $14.85
+Total $179.85
 """,
-    "groomer.txt": """Bubble Bath Co
-Date: 2026-11-02
-Dog shampoo: 7.30
-TOTAL: $7.30
-
-Towel Town
-Date: 2026-11-03
-Two towels: 12.00
-Subtotal: 12.00
-Tax: 1.20
-Total: 13.20
-
-Treat Street
-Date: 2026-11-05
-Dog treats: 4.50
-Total: 4.50
-
-Clip and Co
-Date: 2026-11-06
-Mend the clippers
-Ask for the price at the desk
+    "candles.txt": """Amberlight Wax Supplies
+Tax invoice 2210
+Date: 02/11/2026
+Soy wax, 20 kg $158.00
+Cotton wicks, 500 $41.50
+Subtotal $199.50
+GST $19.95
+Total $219.45
+-----
+Parcelway Shipping
+Receipt 99120
+Date: 4 Nov 2026
+14 parcels, standard post
+Amount paid $131.60
+-----
+Shopfront Cloud
+Invoice SC-5521
+Date: 05/11/2026
+Basic plan, November US$32.00
+Total US$32.00
+-----
+Glassworks Direct
+Order G-1187
+Date: 10/11/2026
+Amber jars, 120 $264.00
+Freight $28.50
+Total $292.50
 """,
 }
+FILES["november.txt"] = """Northside Print Co
+Tax invoice 10482
+Date: 02/11/2026
+500 business cards $86.00
+Courier $12.50
+Subtotal $98.50
+GST $9.85
+Total $108.35
+-----
+Pixelbay Stock Photos
+Receipt PB-77310
+Date: 4 Nov 2026
+10 image pack, monthly plan US$29.00
+Total US$29.00
+-----
+Harbour Coworking
+Invoice HC-2291
+Invoice date: 5 Nov 2026
+Hot desk, 8 days at $38.50
+GST included $28.00
+Amount paid $308.00
+-----
+Cedar Office Supplies
+Order 559120
+Date: 09/11/2026
+A3 paper, 2 reams $31.90
+USB-C hub $64.95
+Total $96.85
+-----
+City Parking
+Receipt 20418
+Date: 10/11/2026
+Parking, 3 hours $27.00
+Amount paid $27.00
+-----
+Fontworks Library
+Licence FL-3380
+Date: 10 Nov 2026
+Desktop licence, 1 user $79.00
+Subtotal $79.00
+GST $7.90
+Total $86.90
+-----
+Brightlane Hosting
+Invoice 71902
+Date: 11/11/2026
+Website hosting, November US$18.00
+Total US$18.00
+-----
+Harbour Coworking
+Invoice HC-2340
+Invoice date: 12 Nov 2026
+Meeting room, 2 hours $66.00
+Amount paid $66.00
+-----
+Swift Courier
+Consignment 440127
+Date: 12/11/2026
+Same day delivery, Surry Hills to Manly $38.40
+TOTAL $38.40
+Paid by card
+-----
+Northside Print Co
+Tax invoice 10533
+Date: 13/11/2026
+A2 posters, 40 $212.00
+Proof print $18.00
+Subtotal $230.00
+GST $23.00
+Total $253.00
+-----
+Rail and Ferry Top Up
+Receipt 6620931
+13/11/2026 08:04
+Card top up
+Total $50.00
+-----
+Cedar Office Supplies
+Order 560388
+Date: 16/11/2026
+Notebooks, 5 $34.75
+Ink cartridge set $89.00
+Total $123.75
+-----
+Clearline Phone
+Bill 0044812
+Date: 16 Nov 2026
+Mobile plan, November $45.00
+Amount paid $45.00
+-----
+Fern Street Cafe
+Receipt 1182
+Date: 17/11/2026
+Client lunch, 2 people $58.50
+Card surcharge $0.88
+TOTAL $59.38
+-----
+Studio Insurance Services
+Policy renewal
+Date: 18/11/2026
+Your schedule and tax invoice are attached
+No action is needed today
+-----
+Pinboard Projects
+Invoice PP-9014
+Date: 18 Nov 2026
+Team plan, 2 users $30.00
+Subtotal $30.00
+GST $3.00
+Total $33.00
+-----
+Swift Courier
+Consignment 441806
+Date: 19/11/2026
+Next day delivery, Parramatta $16.90
+TOTAL $16.90
+Paid by card
+-----
+Lumen Camera Hire
+Hire agreement 3015
+Date: 20/11/2026
+Camera body, 2 days $184.00
+50 mm lens, 2 days $56.00
+Subtotal $240.00
+GST $24.00
+Total AUD $264.00
+-----
+Cedar Office Supplies
+Order 561975
+Date: 23/11/2026
+Desk lamp $72.95
+Total $72.95
+-----
+Northside Print Co
+Tax invoice 10590
+Date: 24/11/2026
+Swing tags, 1,000 $148.00
+Courier $12.50
+Subtotal $160.50
+GST $16.05
+Total $176.55
+-----
+Harbour Coworking
+Invoice HC-2388
+Invoice date: 26 Nov 2026
+Hot desk, 6 days $231.00
+Amount paid $231.00
+-----
+Accountsbook Online
+Invoice AB-60217
+Date: 27 Nov 2026
+Starter plan, November $35.00
+Total AUD $35.00
+-----
+City Parking
+Receipt 21177
+Date: 27/11/2026
+Parking, 2 hours $18.00
+Amount paid $18.00
+-----
+Papertree Books
+Order 88102
+Date: 30/11/2026
+Type design handbook $64.99
+Postage $9.95
+Total $74.94
+"""
 for name, text in FILES.items():
     with open(name, "w", encoding="utf-8") as file:
         file.write(text)
@@ -364,19 +584,32 @@ If Colab says it wasn't written by Google, click **Run anyway**. If it says **To
 
 *This is getting your tools out of the drawer.*
 
-We need one tool that comes with Python. It is called `csv`. It writes lists that a spreadsheet can open. Run the cell.
+The first cell has already fetched two tools for you. `csv` writes lists that a spreadsheet can open. `datetime` reads dates.
+
+Now give the helper its settings. There are three short lists. The first has words that come before a date. The second has words that come before a total. The third has the ways a date can be written. We call those ways **shapes**.
 
 ```python
-import csv
-
-print("The list tool is ready")
+DATE_WORDS = ["date", "invoice date", "order date"]
+TOTAL_WORDS = ["total", "amount paid", "amount due"]
+DATE_SHAPES = ["%d/%m/%Y", "%d %b %Y", "%d %B %Y", "%Y-%m-%d"]
+print(len(DATE_WORDS), "date words,", len(TOTAL_WORDS), "total words and", len(DATE_SHAPES), "date shapes")
 ```
 
 ```text
-The list tool is ready
+3 date words, 3 total words and 4 date shapes
 ```
 
-We will make the other tools ourselves, one at a time.
+The shapes look odd at first. Each `%` and its letter stands for one part of a date:
+
+| Code | What it means | Example |
+| --- | --- | --- |
+| `%d` | the day | 02 or 4 |
+| `%m` | the month as a number | 11 |
+| `%b` | the month as three letters | Nov |
+| `%B` | the whole month name | November |
+| `%Y` | the year | 2026 |
+
+So `%d/%m/%Y` fits `02/11/2026`, and `%d %b %Y` fits `4 Nov 2026`.
 
 ## Write the commands
 
@@ -384,328 +617,388 @@ We will make the other tools ourselves, one at a time.
 
 ### Step 1: split the receipts
 
-All the receipts are in one long piece of text. We want to cut it into single receipts.
+The receipts are in one long piece of text. We need to cut it wherever there is a line of five dashes.
 
-The computer writes the end of a line as `\n`. An empty line is two line endings in a row. So we write it as `"\n\n"`.
-
-`.split("\n\n")` cuts the text at every empty line. Try it on some shop names first.
+`.split()` does the cutting. In code, `\n` means "start a new line". So `"\n-----\n"` means a line with only five dashes on it.
 
 ```python
-# 1. painter
-print("Paint Palace\n\nBrush Shop".split("\n\n"))
+# 1. studio
+print("Northside Print Co\n-----\nPixelbay Stock Photos".split("\n-----\n"))
 
-# 2. baker
-print("Flour Mill\n\nEgg Farm\n\nCake Box Co".split("\n\n"))
+# 2. cafe
+print("Metro Dairy\n-----\nCleanPro Hygiene".split("\n-----\n"))
 
-# 3. gardener
-print("Seed Shed\n\nPot Corner".split("\n\n"))
+# 3. plumber
+print("Bayside Fuel\n-----\nHandy Tool Hire".split("\n-----\n"))
 ```
 
 ```text
-['Paint Palace', 'Brush Shop']
-['Flour Mill', 'Egg Farm', 'Cake Box Co']
-['Seed Shed', 'Pot Corner']
+['Northside Print Co', 'Pixelbay Stock Photos']
+['Metro Dairy', 'CleanPro Hygiene']
+['Bayside Fuel', 'Handy Tool Hire']
 ```
 
-Now make a tool that does this to a whole file. `.strip()` takes away any empty space at the start and the end.
+Each time, one piece of text became a list of two.
+
+Here is the tool that does it for a whole file. It opens the file, reads the text and cuts it up. `.strip()` takes away empty space at the start and the end.
 
 ```python
 def read_receipts(name):
     with open(name, encoding="utf-8-sig") as file:
         text = file.read()
-    return text.strip().split("\n\n")
+    return text.strip().split("\n-----\n")
 ```
 
-Use it on all three boxes. How many receipts are in each one?
+Use it on all three files. Then print one whole receipt. The computer counts from 0, so `studio[0]` is the first one.
 
 ```python
-# 1. painter
-painter = read_receipts("painter.txt")
-print("Painter:", len(painter), "receipts")
+# 1. studio
+studio = read_receipts("studio.txt")
+print("Studio:", len(studio), "receipts")
 
-# 2. baker
-baker = read_receipts("baker.txt")
-print("Baker:", len(baker), "receipts")
+# 2. cafe
+cafe = read_receipts("cafe.txt")
+print("Cafe:", len(cafe), "receipts")
 
-# 3. gardener
-gardener = read_receipts("gardener.txt")
-print("Gardener:", len(gardener), "receipts")
+# 3. plumber
+plumber = read_receipts("plumber.txt")
+print("Plumber:", len(plumber), "receipts")
+
+print()
+print(studio[0])
 ```
 
 ```text
-Painter: 4 receipts
-Baker: 4 receipts
-Gardener: 4 receipts
+Studio: 4 receipts
+Cafe: 4 receipts
+Plumber: 4 receipts
+
+Northside Print Co
+Tax invoice 10482
+Date: 02/11/2026
+500 business cards $86.00
+Courier $12.50
+Subtotal $98.50
+GST $9.85
+Total $108.35
 ```
 
-Now look at one whole receipt. The computer starts counting at 0, so `painter[0]` is the first one.
-
-```python
-print(painter[0])
-```
-
-```text
-Paint Palace
-Date: 2026-11-02
-Red paint: 4.50
-Blue paint: 4.50
-Total: 9.00
-```
-
-**Now you try.** Read `groomer.txt` and call it `groomer`.
+**Now you try.** Read `candles.txt` and call it `candles`.
 
 ```python exercise
-groomer = ...
+candles = ...
 ```
 
 <!-- check
-check("Step 1", lambda: len(groomer) == 4 and groomer[0].startswith("Bubble Bath Co"), 'Write read_receipts("groomer.txt")')
+check("Step 1", lambda: len(candles) == 4 and candles[0].startswith("Amberlight"), 'Write read_receipts("candles.txt")')
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-groomer = read_receipts("groomer.txt")
+candles = read_receipts("candles.txt")
 ```
 </details>
 
 ### Step 2: find a line
 
-Some shops write `Total`. Some write `TOTAL`. `.lower()` makes all the letters small, so that they look the same.
+To find the total, you looked down the receipt for a line that starts with `Total`. The computer can do that too.
+
+`.lower()` makes all the letters small, so that `Total` and `TOTAL` look the same. `.startswith()` asks "does the line begin with this?" The answer is `True` or `False`.
 
 ```python
-# 1. painter
-print("TOTAL: $6.20".lower())
+# 1. studio
+print("Total $108.35".lower())
+print("total $108.35".startswith("total"))
+print("subtotal $98.50".startswith("total"))
 
-# 2. baker
-print("TOTAL: $9.75".lower())
+# 2. cafe
+print("Total $423.00".lower().startswith("total"))
 
-# 3. gardener
-print("TOTAL: $1,250.00".lower())
+# 3. plumber
+print("Invoice date: 5 Nov 2026".lower().startswith("date"))
+print("Invoice date: 5 Nov 2026".lower().startswith("invoice date"))
 ```
 
 ```text
-total: $6.20
-total: $9.75
-total: $1,250.00
-```
-
-Next, `.startswith()` asks "does the line begin with this?" The computer says `True` for yes and `False` for no.
-
-```python
-# 1. painter
-print("subtotal: 3.00".startswith("total"))
-
-# 2. baker
-print("total: 8.80".startswith("total"))
-
-# 3. gardener
-print("date: 2026-11-03".startswith("total"))
-```
-
-```text
+total $108.35
+True
 False
 True
 False
+True
 ```
 
-Look at the first answer. The word `subtotal` begins with `sub`, so the computer says `False`. That is how the helper leaves the subtotal behind.
+Look at the subtotal. It says `False`, because `subtotal` begins with `sub`. That is how the helper leaves the subtotal alone.
 
-Now make a tool that looks down a receipt, one line at a time. It gives back the first line that begins with your word. If there is no such line, it gives back `""`, which is empty text.
+Look at the plumber too. `Invoice date` does not start with `date`. That is why `invoice date` has its own place on our list.
+
+This tool goes down the receipt one line at a time. On each line it tries every word in the list. It gives back the first line that fits. If no line fits, it gives back `""`, which is an empty piece of text.
 
 ```python
-def find_line(receipt, word):
+def find_line(receipt, words):
     for line in receipt.split("\n"):
-        if line.lower().startswith(word):
-            return line
+        for word in words:
+            if line.lower().startswith(word):
+                return line
     return ""
 ```
 
-Always give it the word in small letters.
+Try it on three real receipts:
 
 ```python
-# 1. painter: the second receipt
-print(find_line(painter[1], "total"))
+# 1. studio: Harbour Coworking
+print(find_line(studio[2], TOTAL_WORDS))
 
-# 2. baker: the second receipt
-print(find_line(baker[1], "total"))
+# 2. cafe: Eastline Coffee Roasters
+print(find_line(cafe[0], DATE_WORDS))
 
-# 3. gardener: the third receipt
-print(find_line(gardener[2], "date"))
+# 3. plumber: Westbrook Hot Water
+print(find_line(plumber[1], DATE_WORDS))
 ```
 
 ```text
-Total: 3.30
-TOTAL: $9.75
-Date: 2026-11-06
+Amount paid $308.00
+Date: 02/11/2026
+Invoice date: 5 Nov 2026
 ```
 
-**Now you try.** Towel Town is the groomer's second receipt, so it is number 1. Find its total line and call it `towel_line`.
+**Now you try.** Find the total line for Parcelway Shipping. It is `candles[1]`. Call the line `paid_line`.
 
 ```python exercise
-towel_line = ...
+paid_line = ...
 ```
 
 <!-- check
-check("Step 2", lambda: towel_line == "Total: 13.20", 'Write find_line(groomer[1], "total")')
+check("Step 2", lambda: paid_line == "Amount paid $131.60", "Write find_line(candles[1], TOTAL_WORDS)")
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-towel_line = find_line(groomer[1], "total")
+paid_line = find_line(candles[1], TOTAL_WORDS)
 ```
 </details>
 
-### Step 3: get the money
+### Step 3: read the date
 
-We have a line such as `Total: 3.30`. We only want the money at the end.
+We want every date to look the same. Then a spreadsheet can put them in order.
 
-`.split()` with nothing inside cuts at the spaces. `.replace()` swaps one thing for another. If we swap a dollar sign for `""`, the dollar sign goes away.
+`datetime.strptime` reads a date. You give it the text and the shape. Then `str(... .date())` writes the date as year, month, day.
 
 ```python
-# 1. painter: cut the line into words
-print("Total: 3.30".split())
+# 1. studio
+print(str(datetime.strptime("02/11/2026", "%d/%m/%Y").date()))
 
-# 2. baker: take away the dollar sign
-print("$9.75".replace("$", ""))
+# 2. cafe
+print(str(datetime.strptime("3 Nov 2026", "%d %b %Y").date()))
 
-# 3. gardener: take away the comma
-print("1,250.00".replace(",", ""))
+# 3. plumber
+print(str(datetime.strptime("09/11/2026", "%d/%m/%Y").date()))
 ```
 
 ```text
-['Total:', '3.30']
-9.75
-1250.00
+2026-11-02
+2026-11-03
+2026-11-09
 ```
 
-Now make two tools. The first one gives you the last word on a line. In Python, `[-1]` means "the last one".
+We chose the right shape each time. The helper doesn't know which shape is right, so it tries them one after another.
+
+If a shape doesn't fit, Python stops with an error. Three words help us with that:
+
+- `try` means "try this shape".
+- `except` means "if it does not fit, do this".
+- `pass` means "do nothing, and carry on". So the helper goes to the next shape.
 
 ```python
-def last_word(line):
-    words = line.split()
-    if len(words) == 0:
-        return ""
-    return words[-1]
+def read_date(line):
+    text = line.split(":")[-1].strip()
+    for shape in DATE_SHAPES:
+        try:
+            return str(datetime.strptime(text, shape).date())
+        except ValueError:
+            pass
+    return ""
 ```
 
-If the line is empty, there are no words, so it gives back empty text.
-
-The second tool turns the text into a number that the computer can add up. `float` does the turning. `try` and `except` mean: try this, and if it goes wrong, do that.
+The first line inside the tool cuts at the `:` and keeps the last part. So `Date: 4 Nov 2026` becomes `4 Nov 2026`. If no shape fits, the tool gives back `""`.
 
 ```python
-def read_money(text):
-    text = text.replace("$", "").replace(",", "")
+# 1. studio
+print(read_date("Date: 4 Nov 2026"))
+
+# 2. cafe
+print(read_date("Date: 06/11/2026"))
+
+# 3. plumber
+print(read_date("Invoice date: 5 Nov 2026"))
+```
+
+```text
+2026-11-04
+2026-11-06
+2026-11-05
+```
+
+**Now you try.** Read the date for Glassworks Direct. It is `candles[3]`. First find the line with `DATE_WORDS`, then read the date from it. Call it `jar_date`.
+
+```python exercise
+jar_date = ...
+```
+
+<!-- check
+check("Step 3", lambda: jar_date == "2026-11-10", "Write read_date(find_line(candles[3], DATE_WORDS))")
+-->
+
+<details>
+<summary>See the answer</summary>
+
+```python solution
+jar_date = read_date(find_line(candles[3], DATE_WORDS))
+```
+</details>
+
+### Step 4: read the money
+
+The line says `Total $1,298.00`. We only want the number.
+
+First we keep what comes after the dollar sign. Then we take the comma out. Then `float()` turns the text into a number that can be added up.
+
+```python
+# 1. studio: keep what is after the dollar sign
+print("Total $108.35".split("$")[-1])
+
+# 2. cafe: turn text into a number
+print(float("423.00"))
+
+# 3. plumber: take the comma out first
+print(float("1,298.00".replace(",", "")))
+```
+
+```text
+108.35
+423.0
+1298.0
+```
+
+The computer writes `423.0` where you would write `423.00`. It is the same amount of money.
+
+This tool does all three jobs. If there is no number, it gives 0.
+
+```python
+def read_money(line):
+    text = line.split("$")[-1].replace(",", "")
     try:
         return float(text)
     except ValueError:
         return 0
 ```
 
-If the text is not a number, it gives back 0.
-
 ```python
-# 1. painter
-print(read_money(last_word("Total: 9.00")))
+# 1. studio: Harbour Coworking
+print(read_money("Amount paid $308.00"))
 
-# 2. baker
-print(read_money(last_word("TOTAL: $9.75")))
+# 2. cafe: Metro Dairy has no total line
+print(read_money(find_line(cafe[2], TOTAL_WORDS)))
 
-# 3. gardener
-print(read_money(last_word("TOTAL: $1,250.00")))
-
-# a word that is not money
-print(read_money("price"))
+# 3. plumber: Westbrook Hot Water
+print(read_money("Total $1,298.00"))
 ```
 
 ```text
-9.0
-9.75
-1250.0
+308.0
 0
+1298.0
 ```
 
-The computer shows 9.00 as `9.0`. It is the same amount.
-
-**Now you try.** Get the money out of the line `TOTAL: $7.30` and call it `shampoo`.
+**Now you try.** Read the total for Amberlight Wax Supplies. It is `candles[0]`. Call it `wax_total`.
 
 ```python exercise
-shampoo = ...
+wax_total = ...
 ```
 
 <!-- check
-check("Step 3", lambda: shampoo == 7.3, 'Write read_money(last_word("TOTAL: $7.30"))')
+check("Step 4", lambda: wax_total == 219.45, "Write read_money(find_line(candles[0], TOTAL_WORDS))")
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-shampoo = read_money(last_word("TOTAL: $7.30"))
+wax_total = read_money(find_line(candles[0], TOTAL_WORDS))
 ```
 </details>
 
-### Step 4: make one row
+### Step 5: make one row
 
-One receipt becomes one row. You already have the tools to find each part.
+Now we put the pieces together. The supplier is the easiest one, because it is on the first line. We cut the receipt into lines and take line 0.
 
 ```python
-# 1. painter: the shop is the first line
-print(painter[0].split("\n")[0])
+# 1. studio
+print(studio[0].split("\n")[0])
 
-# 2. baker: the date is the last word on the date line
-print(last_word(find_line(baker[1], "date")))
+# 2. cafe
+print(cafe[2].split("\n")[0])
 
-# 3. gardener: the money is the last word on the total line
-print(read_money(last_word(find_line(gardener[2], "total"))))
+# 3. plumber
+print(plumber[2].split("\n")[0])
 ```
 
 ```text
-Paint Palace
-2026-11-04
-1250.0
+Northside Print Co
+Metro Dairy
+Bayside Fuel
 ```
 
-Now put the parts together. Each part gets a name, such as `"shop"`, so that we can find it later.
+The next tool makes a whole row. It fills in the date, the supplier and the total. Then it asks three questions, in this order:
+
+1. Is the total 0? Write `no total found`.
+2. Does the total line have `US$` in it? Write `in US dollars`.
+3. Is the date empty? Write `no date found`.
+
+`elif` means "if the last answer was no, ask this one". So each row gets one reason at most. If all is well, `check` stays empty.
 
 ```python
 def read_receipt(receipt):
+    total_line = find_line(receipt, TOTAL_WORDS)
     row = {
-        "date": last_word(find_line(receipt, "date")),
-        "shop": receipt.split("\n")[0],
-        "total": read_money(last_word(find_line(receipt, "total"))),
-        "status": "ok",
+        "date": read_date(find_line(receipt, DATE_WORDS)),
+        "supplier": receipt.split("\n")[0],
+        "total": read_money(total_line),
+        "check": "",
     }
-    if row["total"] == 0 or row["date"] == "":
-        row["status"] = "check"
+    if row["total"] == 0:
+        row["check"] = "no total found"
+    elif "US$" in total_line:
+        row["check"] = "in US dollars"
+    elif row["date"] == "":
+        row["check"] = "no date found"
     return row
 ```
 
-Every row starts as `ok`. Then the tool looks again. If the total is 0, or the date is empty, it changes the mark to `check`.
+Try one good receipt and two that need a person:
 
 ```python
-# 1. painter
-print(read_receipt(painter[0]))
+# 1. studio: Northside Print Co
+print(read_receipt(studio[0]))
 
-# 2. baker
-print(read_receipt(baker[3]))
+# 2. cafe: Metro Dairy
+print(read_receipt(cafe[2]))
 
-# 3. gardener
-print(read_receipt(gardener[2]))
+# 3. plumber: Bayside Fuel
+print(read_receipt(plumber[2]))
 ```
 
 ```text
-{'date': '2026-11-02', 'shop': 'Paint Palace', 'total': 9.0, 'status': 'ok'}
-{'date': '2026-11-07', 'shop': 'Oven Fixers', 'total': 0, 'status': 'check'}
-{'date': '2026-11-06', 'shop': 'Tool Barn', 'total': 1250.0, 'status': 'ok'}
+{'date': '2026-11-02', 'supplier': 'Northside Print Co', 'total': 108.35, 'check': ''}
+{'date': '2026-11-06', 'supplier': 'Metro Dairy', 'total': 0, 'check': 'no total found'}
+{'date': '', 'supplier': 'Bayside Fuel', 'total': 102.06, 'check': 'no date found'}
 ```
 
-The baker's one is Oven Fixers. It has no total, so it says `check`.
-
-Next we need a tool for the whole box. It starts with an empty list. Then it takes one receipt at a time and adds its row to the list.
+One receipt makes one row. This small tool does it for every receipt and puts the rows in a list.
 
 ```python
 def make_list(receipts):
@@ -715,144 +1008,167 @@ def make_list(receipts):
     return rows
 ```
 
-Use it on all three boxes, and look at the last row in each.
-
 ```python
-# 1. painter
-painter_rows = make_list(painter)
-print(painter_rows[3]["shop"], "is marked", painter_rows[3]["status"])
+# 1. studio
+studio_rows = make_list(studio)
+for row in studio_rows:
+    print(row)
 
-# 2. baker
-baker_rows = make_list(baker)
-print(baker_rows[3]["shop"], "is marked", baker_rows[3]["status"])
+# 2. cafe
+cafe_rows = make_list(cafe)
+print("Cafe:", len(cafe_rows), "rows")
 
-# 3. gardener
-gardener_rows = make_list(gardener)
-print(gardener_rows[3]["shop"], "is marked", gardener_rows[3]["status"])
+# 3. plumber
+plumber_rows = make_list(plumber)
+print("Plumber:", len(plumber_rows), "rows")
 ```
 
 ```text
-Book Nook is marked check
-Oven Fixers is marked check
-Hose House is marked check
+{'date': '2026-11-02', 'supplier': 'Northside Print Co', 'total': 108.35, 'check': ''}
+{'date': '2026-11-04', 'supplier': 'Pixelbay Stock Photos', 'total': 29.0, 'check': 'in US dollars'}
+{'date': '2026-11-05', 'supplier': 'Harbour Coworking', 'total': 308.0, 'check': ''}
+{'date': '2026-11-09', 'supplier': 'Cedar Office Supplies', 'total': 96.85, 'check': ''}
+Cafe: 4 rows
+Plumber: 4 rows
 ```
 
-**Now you try.** Make the list for the groomer and call it `groomer_rows`.
+Look at the four studio rows. Do they match the table you saw in Example 1?
+
+**Now you try.** Make the rows for the candle shop. Call them `candle_rows`.
 
 ```python exercise
-groomer_rows = ...
+candle_rows = ...
 ```
 
 <!-- check
-check("Step 4", lambda: len(groomer_rows) == 4 and groomer_rows[0]["total"] == 7.3 and groomer_rows[3]["status"] == "check", "Write make_list(groomer)")
+check("Step 5", lambda: len(candle_rows) == 4 and candle_rows[2]["check"] == "in US dollars", "Write make_list(candles)")
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-groomer_rows = make_list(groomer)
+candle_rows = make_list(candles)
 ```
 </details>
 
-### Step 5: add it up
+### Step 6: add it up
 
-First, make the money easy to read. We put `:,.2f` after the number. The comma puts commas in big numbers. The `.2f` shows two numbers after the dot.
+Here are the three sums you saw on paper. The `:,.2f` part tells Python how to write money. It puts a comma in the thousands, and keeps two numbers after the dot.
 
 ```python
-# 1. painter
-print(f"{18.5:,.2f}")
+# 1. studio
+print(f"${108.35 + 308.00 + 96.85:,.2f}")
 
-# 2. baker
-print(f"{30.55:,.2f}")
+# 2. cafe
+print(f"${423.00 + 171.50 + 176.00:,.2f}")
 
-# 3. gardener
-print(f"{1271.5:,.2f}")
+# 3. plumber
+print(f"${331.87 + 1298.00 + 179.85:,.2f}")
 ```
 
 ```text
-18.50
-30.55
-1,271.50
+$513.20
+$770.50
+$1,809.72
 ```
 
-Now make a tool that writes the summary. It goes through the rows, one at a time. If a row is `ok`, it adds the money. If a row says `check`, it keeps the name of the shop.
+The next tool looks at every row. If `check` is empty, it adds the money. If `check` has a reason in it, it leaves the money out and puts the name on a list for you.
 
 ```python
 def write_summary(rows):
     spent = 0
     to_check = []
     for row in rows:
-        if row["status"] == "ok":
+        if row["check"] == "":
             spent = spent + row["total"]
         else:
-            to_check.append(row["shop"])
-    lines = [f"Receipts: {len(rows)}", f"Spent: {spent:,.2f}"]
-    for shop in to_check:
-        lines.append(f"Please check: {shop}")
+            to_check.append(f"{row['supplier']} ({row['check']})")
+    lines = [f"Receipts: {len(rows)}", f"Spent: ${spent:,.2f}", f"To check: {len(to_check)}"]
+    for problem in to_check:
+        lines.append(f"  {problem}")
     return "\n".join(lines)
 ```
 
-The last line joins the parts, and puts each one on its own line.
-
-Do the sums match your pencil?
-
 ```python
-# 1. painter
-print(write_summary(painter_rows))
+# 1. studio
+print(write_summary(studio_rows))
 print()
 
-# 2. baker
-print(write_summary(baker_rows))
+# 2. cafe
+print(write_summary(cafe_rows))
 print()
 
-# 3. gardener
-print(write_summary(gardener_rows))
+# 3. plumber
+print(write_summary(plumber_rows))
 ```
 
 ```text
 Receipts: 4
-Spent: 18.50
-Please check: Book Nook
+Spent: $513.20
+To check: 1
+  Pixelbay Stock Photos (in US dollars)
 
 Receipts: 4
-Spent: 30.55
-Please check: Oven Fixers
+Spent: $770.50
+To check: 1
+  Metro Dairy (no total found)
 
 Receipts: 4
-Spent: 1,271.50
-Please check: Hose House
+Spent: $1,809.72
+To check: 1
+  Bayside Fuel (no date found)
 ```
 
-An empty `print()` leaves a gap, so that it is easy to read.
-
-One more tool. This one saves the list in a CSV file. Any spreadsheet can open it.
+Priya also needs the list itself, to send to her bookkeeper. This tool saves the rows as a CSV file. Any spreadsheet can open it.
 
 ```python
 def save_list(rows, name):
     with open(name, "w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=["date", "shop", "total", "status"])
+        writer = csv.DictWriter(file, fieldnames=["date", "supplier", "total", "check"])
         writer.writeheader()
         writer.writerows(rows)
 ```
 
-It writes the names of the columns first. Then it writes the rows under them. We will use it soon.
+```python
+# 1. studio
+save_list(studio_rows, "studio.csv")
 
-**Now you try.** Write the summary for the groomer and call it `groomer_summary`.
+# 2. cafe
+save_list(cafe_rows, "cafe.csv")
+
+# 3. plumber
+save_list(plumber_rows, "plumber.csv")
+
+with open("studio.csv", encoding="utf-8") as file:
+    print(file.read().strip())
+```
+
+```text
+date,supplier,total,check
+2026-11-02,Northside Print Co,108.35,
+2026-11-04,Pixelbay Stock Photos,29.0,in US dollars
+2026-11-05,Harbour Coworking,308.0,
+2026-11-09,Cedar Office Supplies,96.85,
+```
+
+The first line has the names of the columns. After that, each line is one receipt.
+
+**Now you try.** Write the summary for the candle shop. Call it `candle_summary`.
 
 ```python exercise
-groomer_summary = ...
+candle_summary = ...
 ```
 
 <!-- check
-check("Step 5", lambda: "Spent: 25.00" in groomer_summary and "Please check: Clip and Co" in groomer_summary, "Write write_summary(groomer_rows)")
+check("Step 6", lambda: "Spent: $643.55" in candle_summary, "Write write_summary(candle_rows). Do Step 5 first, so that candle_rows is ready")
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-groomer_summary = write_summary(groomer_rows)
+candle_summary = write_summary(candle_rows)
 ```
 </details>
 
@@ -862,205 +1178,267 @@ groomer_summary = write_summary(groomer_rows)
 
 ### The whole helper
 
-Read, make the list, write the summary. Three lines.
+Read the receipts, make the rows, write the summary. We print the name of the business too, so we can tell them apart.
 
 ```python
-# 1. painter
-receipts = read_receipts("painter.txt")
+# 1. studio
+receipts = read_receipts("studio.txt")
 rows = make_list(receipts)
+print("STUDIO")
 print(write_summary(rows))
-print()
 
-# 2. baker
-receipts = read_receipts("baker.txt")
+# 2. cafe
+receipts = read_receipts("cafe.txt")
 rows = make_list(receipts)
+print("CAFE")
 print(write_summary(rows))
-print()
 
-# 3. gardener
-receipts = read_receipts("gardener.txt")
+# 3. plumber
+receipts = read_receipts("plumber.txt")
 rows = make_list(receipts)
+print("PLUMBER")
 print(write_summary(rows))
 ```
 
 ```text
+STUDIO
 Receipts: 4
-Spent: 18.50
-Please check: Book Nook
-
+Spent: $513.20
+To check: 1
+  Pixelbay Stock Photos (in US dollars)
+CAFE
 Receipts: 4
-Spent: 30.55
-Please check: Oven Fixers
-
+Spent: $770.50
+To check: 1
+  Metro Dairy (no total found)
+PLUMBER
 Receipts: 4
-Spent: 1,271.50
-Please check: Hose House
+Spent: $1,809.72
+To check: 1
+  Bayside Fuel (no date found)
 ```
 
-**Now you try.** Do all three lines for the groomer. Call the last one `answer`.
+These are the same sums you saw on paper: 513.20, 770.50 and 1,809.72.
+
+**Now you try.** Do the whole thing for `candles.txt`. Call the summary `answer`.
 
 ```python exercise
 answer = ...
 ```
 
 <!-- check
-check("The whole helper", lambda: answer == "Receipts: 4\nSpent: 25.00\nPlease check: Clip and Co", 'Read "groomer.txt", make the list, then answer = write_summary(rows)')
+check("The whole helper", lambda: answer == "Receipts: 4\nSpent: $643.55\nTo check: 1\n  Shopfront Cloud (in US dollars)", 'Read "candles.txt", make the rows, then answer = write_summary(rows)')
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-receipts = read_receipts("groomer.txt")
+receipts = read_receipts("candles.txt")
 rows = make_list(receipts)
 answer = write_summary(rows)
 ```
 </details>
 
-### Save the list
+### Now a whole month
 
-Rosa wants to keep her list. Save it in a file called `expenses.csv`. Then open the file and see what is in it.
+Four receipts are easy to do by hand. The file `november.txt` has all of Priya's November in it. The helper does the same steps as before.
 
 ```python
-save_list(painter_rows, "expenses.csv")
+november = read_receipts("november.txt")
+november_rows = make_list(november)
+print(write_summary(november_rows))
+```
+
+```text
+Receipts: 24
+Spent: $2,134.97
+To check: 4
+  Pixelbay Stock Photos (in US dollars)
+  Brightlane Hosting (in US dollars)
+  Rail and Ferry Top Up (no date found)
+  Studio Insurance Services (no total found)
+```
+
+It finds 24 receipts and adds up `$2,134.97`. It asks Priya to check four:
+
+| Supplier | Why |
+| --- | --- |
+| Pixelbay Stock Photos | in US dollars |
+| Brightlane Hosting | in US dollars |
+| Rail and Ferry Top Up | no date found |
+| Studio Insurance Services | no total found |
+
+So a person still opens four emails, and not 24.
+
+Now save the month as `expenses.csv`, and look at the first six lines.
+
+```python
+save_list(november_rows, "expenses.csv")
 
 with open("expenses.csv", encoding="utf-8") as file:
-    print(file.read())
+    for line in file.read().split("\n")[:6]:
+        print(line)
 ```
 
 ```text
-date,shop,total,status
-2026-11-02,Paint Palace,9.0,ok
-2026-11-03,Brush Shop,3.3,ok
-2026-11-05,Party Town,6.2,ok
-2026-11-06,Book Nook,0,check
-
+date,supplier,total,check
+2026-11-02,Northside Print Co,108.35,
+2026-11-04,Pixelbay Stock Photos,29.0,in US dollars
+2026-11-05,Harbour Coworking,308.0,
+2026-11-09,Cedar Office Supplies,96.85,
+2026-11-10,City Parking,27.0,
 ```
 
-The first line has the names of the columns. Every other line is one receipt.
+You see the column names and then the first five receipts.
 
-Book Nook has a 0. That means the helper could not find the price. The word `check` at the end tells Rosa to look.
+To keep the file, click the folder on the left in Colab. Find `expenses.csv`, click the three dots beside it and choose **Download**. If you can't see it, click the refresh button at the top of the folder.
 
-In Colab, click the folder on the left. Find `expenses.csv` there. Click the three dots beside it and choose **Download**. Then you can open it in a spreadsheet.
+### Now one of your own
 
-### Now with your own receipt
+Find a receipt in your inbox. Copy its text and paste it between the triple speech marks, in place of the one that is there. Make sure the supplier's name is on the first line.
 
-So far the receipts were made up. Now find a real one and type it in.
+**Leave out card numbers and home addresses.** The helper doesn't need them.
 
-Three speech marks in a row, `"""`, let you type text on many lines. Put the shop on the first line. Then put a Date line. Then put a Total line.
-
-Here is one to start you off. Run it first. Then change it to yours and run it again.
+There is a receipt in the cell already, so you can run it once to see how it works.
 
 ```python
-my_receipt = """Corner Shop
-Date: 2026-11-09
-Apples: 2.00
-Total: 2.00"""
+my_receipt = """Harbour Coworking
+Invoice HC-2291
+Invoice date: 5 Nov 2026
+Hot desk, 8 days at $38.50
+GST included $28.00
+Amount paid $308.00"""
 
-print(read_receipt(my_receipt))
+print(read_receipt(my_receipt.strip()))
 ```
 
 ```text
-{'date': '2026-11-09', 'shop': 'Corner Shop', 'total': 2.0, 'status': 'ok'}
+{'date': '2026-11-05', 'supplier': 'Harbour Coworking', 'total': 308.0, 'check': ''}
 ```
 
-Start typing the shop right after the first three speech marks. Write the date with no spaces, like `2026-11-09`. The helper only takes the last word on the line, so spaces would make it lose part of the date.
+Did yours say `no total found` or `no date found`? Look at your receipt. Which word comes before the total? How is the date written? The helper may not know that word or that shape yet. You can add it to the lists in **Set it up**.
+
+The helper also looks for a dollar sign. If your receipt has another sign, such as `£`, type `$` in its place for this test.
 
 ### Is that enough to trust?
 
-Let's count the rows. How many are `ok`, and how many need a person?
+The money spent is **too low** until the four are dealt with. The helper left them out of the sum. Here is what Priya does with them:
+
+- **In US dollars:** look at the card statement. Use the amount in Australian dollars.
+- **No date found:** open the email and find the date.
+- **No total found:** open the email, or the PDF that came with it, and find the total.
+
+She types the right figures into the spreadsheet. Then she adds those receipts to the sum.
+
+The other rows need a quick look too. An empty `check` means the helper found a date and a total. They could still be the wrong ones.
+
+So pick three rows, and compare each one with the real receipt. This cell shows them together.
 
 ```python
-for box_name, box in [("Painter", painter_rows), ("Baker", baker_rows), ("Gardener", gardener_rows)]:
-    good = 0
-    not_sure = 0
-    for row in box:
-        if row["status"] == "ok":
-            good = good + 1
-        else:
-            not_sure = not_sure + 1
-    print(box_name, "has", good, "ok and", not_sure, "to check")
+for number in [2, 11, 20]:
+    print(november[number])
+    print("ROW:", november_rows[number])
+    print()
 ```
 
 ```text
-Painter has 3 ok and 1 to check
-Baker has 3 ok and 1 to check
-Gardener has 3 ok and 1 to check
+Harbour Coworking
+Invoice HC-2291
+Invoice date: 5 Nov 2026
+Hot desk, 8 days at $38.50
+GST included $28.00
+Amount paid $308.00
+ROW: {'date': '2026-11-05', 'supplier': 'Harbour Coworking', 'total': 308.0, 'check': ''}
+
+Cedar Office Supplies
+Order 560388
+Date: 16/11/2026
+Notebooks, 5 $34.75
+Ink cartridge set $89.00
+Total $123.75
+ROW: {'date': '2026-11-16', 'supplier': 'Cedar Office Supplies', 'total': 123.75, 'check': ''}
+
+Harbour Coworking
+Invoice HC-2388
+Invoice date: 26 Nov 2026
+Hot desk, 6 days $231.00
+Amount paid $231.00
+ROW: {'date': '2026-11-26', 'supplier': 'Harbour Coworking', 'total': 231.0, 'check': ''}
+
 ```
 
-Each box has one receipt that the helper could not read. Rosa paid for that drawing book, but its price is missing from her sum. So the money spent is too low until somebody checks.
+For each one, ask three things. Is the supplier right? Is the date right? Is the total right?
 
-**Look at the `Please check` lines before you use the sum.** Find the receipt. Find the price. If you know it, type a Total line on that receipt and run the helper again.
+Then change the three numbers and look at some more. You can use any number from 0 to 23.
 
 ### When the helper gets it wrong
 
-The helper follows simple rules. It doesn't understand what it reads. Here are three ways to fool it.
+The helper only looks for words and shapes. It doesn't understand a receipt. These three things really happen, and it does not warn you about any of them.
 
-**1. The last word is a number, but it is not the price.**
+**1. The tax line starts with the word Total.**
 
 ```python
-page_receipt = """Lamp Shop
-Date: 2026-11-09
-Total: see page 2"""
-
-print(read_receipt(page_receipt))
+print(read_receipt("""Northside Print Co
+Tax invoice 10482
+Date: 02/11/2026
+Subtotal $98.50
+Total GST $9.85
+Total $108.35"""))
 ```
 
 ```text
-{'date': '2026-11-09', 'shop': 'Lamp Shop', 'total': 2.0, 'status': 'ok'}
+{'date': '2026-11-02', 'supplier': 'Northside Print Co', 'total': 9.85, 'check': ''}
 ```
 
-The last word is `2`, so the helper thinks the lamp cost 2.0. It even says `ok`. This is a quiet mistake, because nothing tells you to look.
+The helper takes the first line that starts with `total`. Here that is the GST line. So it writes 9.85, and the right answer is 108.35. The `check` column is empty.
 
-**What to do:** pick a few receipts each month. Compare them with the list.
+**What to do:** look down the list for totals that seem too small.
 
-**2. Two lines begin with "total".**
+**2. The date is written the American way.**
+
+A US website may write the month first. So it writes `11/02/2026` for 2 November.
 
 ```python
-items_receipt = """Toy Shop
-Date: 2026-11-09
-Total items: 3
-Total: 9.00"""
-
-print(read_receipt(items_receipt))
+print(read_date("Date: 11/02/2026"))
 ```
 
 ```text
-{'date': '2026-11-09', 'shop': 'Toy Shop', 'total': 3.0, 'status': 'ok'}
+2026-02-11
 ```
 
-The helper takes the first line that begins with `total`. That line says how many things were bought. So it writes 3.0, and the right answer is 9.00.
+The helper reads the day first. It thinks this is 11 February.
 
-**What to do:** look down the list for amounts that seem odd. Then find those receipts and read them.
+**What to do:** look for dates outside the month you are working on.
 
-**3. The same receipt is in the box twice.**
+**3. The same invoice comes twice.**
+
+A supplier sends an invoice. Later they send it again as a reminder. Now there are two emails for one bill.
 
 ```python
-same_twice = [painter[0], painter[0]]
-
-print(write_summary(make_list(same_twice)))
+sent_twice = [studio[0], studio[0]]
+print(write_summary(make_list(sent_twice)))
 ```
 
 ```text
 Receipts: 2
-Spent: 18.00
+Spent: $216.70
+To check: 0
 ```
 
-Rosa paid 9.00 once. The helper counted it two times and says 18.00.
+The helper counts it twice. It says `$216.70`, but the bill was only for 108.35.
 
-**What to do:** look for the same shop, date and total twice. Then look at the paper receipts. Sometimes a person really does buy the same thing twice in one day.
-
-There is one more thing to know. This helper thinks that all money is the same kind. It would add 5 dollars and 5 pounds and say 10. So do not mix dollars and pounds in one box. Make one box for each.
+**What to do:** look for the same supplier, date and total on two rows. If it is the same invoice, keep one row.
 
 ## Wire up the boxes
 
-*This is the same helper in n8n, made of boxes joined by lines.*
+*This is the same helper in n8n, where each step is a box you can see.*
 
 You have done the hard part. In n8n somebody has already joined the boxes, and you only paste them.
 
 1. Open the JSON below and press the copy button in its corner. In Colab, open [the file on GitHub](free-workflow.json) and use the copy button there.
 2. In n8n, make a new workflow. Click the empty space and paste with **Ctrl and V**, or **Cmd and V** on a Mac.
-3. Press run. There is only one start, so there is nothing to choose.
+3. Press run. The file has only one start, so there is nothing to choose.
 
 <details>
 <summary><b>Show the n8n file to copy</b></summary>
@@ -1229,117 +1607,109 @@ You have done the hard part. In n8n somebody has already joined the boxes, and y
 <!-- end -->
 </details>
 
-There are six boxes. Every box is a step you already know:
+There are 6 boxes, and every one is a step you already know:
 
 | Box in n8n | What it does | Your step |
 | --- | --- | --- |
 | Click to run | Starts the helper | You, pressing play |
-| Paste your receipts here | Holds the text of your receipts | The file `painter.txt` |
-| One item for each receipt | Cuts the text at the empty lines | Step 1, `read_receipts` |
-| Read shop, date and total | Makes one row for each receipt | Steps 2 to 4: find, get the money, make a row |
-| Make a spreadsheet file | Makes `expenses.csv` for you to download | Step 5, `save_list` |
-| Write my summary | Adds up the money and names the ones to check | Step 5, `write_summary` |
+| Paste your receipts here | Holds the text of your receipts | The text file, such as `studio.txt` |
+| One item for each receipt | Cuts the text at the five dashes | Step 1, `read_receipts` |
+| Read supplier, date and total | Makes one row for each receipt | Steps 2 to 5, `find_line` to `make_list` |
+| Make a spreadsheet file | Makes `expenses.csv` | Step 6, `save_list` |
+| Write my summary | Adds up the money and lists what to check | Step 6, `write_summary` |
 
-After **Read shop, date and total**, the line splits in two. One line goes to the spreadsheet file. The other line goes to the summary.
+After **Read supplier, date and total**, the line splits in two. One part goes to the spreadsheet file. The other part goes to the summary.
 
-n8n shows you how many items came out of each box. An item is one thing, such as one receipt. On your first run you should see this:
+It arrives with Priya's four studio receipts inside. On your first run, you should see these numbers of items:
 
 | Box in n8n | Items |
 | --- | --- |
 | Paste your receipts here | 1 |
 | One item for each receipt | 4 |
-| Read shop, date and total | 4 |
+| Read supplier, date and total | 4 |
 | Make a spreadsheet file | 1 |
 | Write my summary | 1 |
 
-One long text goes in. It becomes four receipts. Then the four rows become one file and one summary.
+One long text goes in. It becomes four receipts. The four rows then become one file and one summary.
 
-Open **Write my summary** to read it. Open **Make a spreadsheet file** to download `expenses.csv`.
+**Try another business.** Copy the cafe receipts from Example 2, with the `-----` lines. Open **Paste your receipts here** and paste them in place of Priya's. Run it again and open **Write my summary**. You should see `Spent: $770.50` and `Metro Dairy (no total found)`.
 
-**Try another box.** Go back up to Example 2 and copy the baker's four receipts. Open **Paste your receipts here** and paste them in place of Rosa's. Keep one empty line between receipts. Press run.
+**Teach it a new word.** Your supplier may write `Balance due` where others write `Total`. Open **Read supplier, date and total** and find the list called `totalWords`. Add `'balance due'` to it, with a comma between it and the word before. Use small letters, because the helper makes every line small before it looks.
 
-You should see `Spent: 30.55` and `Please check: Oven Fixers`.
-
-**There is no timer.** You paste the receipts yourself, so you press run when you are ready.
-
-**The full version.** There is a bigger helper in [workflow.json](workflow.json). It runs every Monday, and it does these things:
+**The full version.** With the free file, you paste the receipts in yourself. The [full version](workflow.json) runs every Monday and does more:
 
 1. It reads the emails you have labelled `receipts` in Gmail.
-2. It asks Google Gemini to find the shop, the date, the total, the currency and the kind of spending in each one. Currency means the kind of money, such as dollars or pounds.
+2. It uses Google Gemini, an AI model, to find the supplier, date, total, currency and kind of spending.
 3. It adds each good one to a Google Sheet.
 4. It emails you the totals, with a list of the ones to check.
 
-It needs logins for Gmail, Google Sheets and Gemini.
+It needs logins for Gmail, Google Sheets and Gemini. The [full tutorial](https://www.hackrlife.com/p/receipts-expense-log-n8n) shows you how to set it up.
 
-Gemini is an AI model. AI is useful here because real receipts do not all look alike. It can read ones with no Total line, which our rules would miss. It can also be wrong, so compare a few with the real receipts.
-
-The [full tutorial](https://www.hackrlife.com/p/receipts-expense-log-n8n) shows you how to set it up. Start with the free one.
+AI helps here because it does not need a list of words. It can also be wrong. So compare a few rows with the real receipts, just as you did above.
 
 ## Practice
 
-**1. The biggest.** The gardener bought a lawn mower at Tool Barn. It is the third receipt, so it is number 2 when you count from 0. Use your tools to get its total, and store it in `mower`.
+**1. Plumber.** Store the total of the Westbrook Hot Water receipt in `heater`. Use the functions you have. It is receipt number 1 in `plumber`, when you count from 0.
 
 ```python exercise
-mower = ...
+heater = ...
 ```
 
 <!-- check
-check("Question 1", lambda: mower == 1250.0, 'Find the line, take the last word, read the money: read_money(last_word(find_line(gardener[2], "total")))')
+check("Question 1", lambda: heater == 1298.0, "Write read_money(find_line(plumber[1], TOTAL_WORDS))")
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-mower = read_money(last_word(find_line(gardener[2], "total")))
+heater = read_money(find_line(plumber[1], TOTAL_WORDS))
 ```
 </details>
 
-**2. The good shops.** Make a list called `shops`. Put in the name of every shop in the baker's box that is marked `ok`.
+**2. Priya's November.** How much did each courier trip cost? Make a list called `couriers`. Put in the total of every row in `november_rows` where the supplier is `Swift Courier`.
 
 ```python exercise
-shops = []
-# go through baker_rows. row["status"] is the mark and row["shop"] is the name
+couriers = []
+# go through november_rows. row["supplier"] is the name and row["total"] is the money
 ```
 
 <!-- check
-check("Question 2", lambda: shops == ["Flour Mill", "Egg Farm", "Cake Box Co"], 'for row in baker_rows: then if row["status"] == "ok": then shops.append(row["shop"])')
+check("Question 2", lambda: couriers == [38.4, 16.9], 'for row in november_rows: then if row["supplier"] == "Swift Courier": then couriers.append(row["total"])')
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-shops = []
-for row in baker_rows:
-    if row["status"] == "ok":
-        shops.append(row["shop"])
+couriers = []
+for row in november_rows:
+    if row["supplier"] == "Swift Courier":
+        couriers.append(row["total"])
 ```
 </details>
 
-**3. The tax.** How much tax did the painter, the baker and the gardener pay all together? Go through all their receipts. Find the line that starts with `tax` in each one. Add the money into `tax`.
-
-Some receipts have no tax line. That is fine. Your tools give 0 for those.
+**3. All the GST.** Add up the GST from the studio, cafe and plumber receipts together. In each receipt, find the line that starts with `gst`. Add its money to `gst`. Some receipts have no GST line. That is fine, because `read_money` gives 0 for those.
 
 ```python exercise
-tax = 0
-# painter + baker + gardener is one long list of receipts. Go through it with a for
+gst = 0
+# studio + cafe + plumber joins the three lists into one
 ```
 
 <!-- check
-check("Question 3", lambda: round(tax, 2) == 2.6, 'for receipt in painter + baker + gardener: then tax = tax + read_money(last_word(find_line(receipt, "tax")))')
+check("Question 3", lambda: round(gst, 2) == 202.02, 'for receipt in studio + cafe + plumber: then gst = gst + read_money(find_line(receipt, ["gst"]))')
 -->
 
 <details>
 <summary>See the answer</summary>
 
 ```python solution
-tax = 0
-for receipt in painter + baker + gardener:
-    tax = tax + read_money(last_word(find_line(receipt, "tax")))
+gst = 0
+for receipt in studio + cafe + plumber:
+    gst = gst + read_money(find_line(receipt, ["gst"]))
 ```
 
-0.30 + 0.80 + 1.50 = 2.60
+9.85 + 28.00 + 16.00 + 30.17 + 118.00 = 202.02.
 </details>
 
 ## Test yourself
@@ -1347,81 +1717,81 @@ for receipt in painter + baker + gardener:
 <details>
 <summary>1. What does the helper do, in one sentence?</summary>
 
-It reads each receipt, writes one row for it, adds up the money, and names the ones a person should check.
+It reads each receipt, makes one row for it, adds up the money, and tells you which receipts to look at yourself.
 </details>
 
 <details>
-<summary>2. Which three things do we take from each receipt?</summary>
+<summary>2. Which three things do we take from every receipt?</summary>
 
-The shop, the date and the total.
+The supplier, the date and the total.
 </details>
 
 <details>
-<summary>3. A receipt has a Subtotal and a Total. Which one do we want, and why?</summary>
+<summary>3. Why does the helper leave the Subtotal line alone?</summary>
 
-The Total. It is what the person really paid. The Subtotal is the price before tax.
+It looks for lines that start with `total`. The word `subtotal` starts with `sub`, so it doesn't fit.
 </details>
 
 <details>
-<summary>4. How does the helper know where one receipt ends and the next one starts?</summary>
+<summary>4. Why do we need more than one date shape?</summary>
 
-There is an empty line between them. In code that is `"\n\n"`, and `split` cuts the text there.
+Suppliers write dates in different ways. One writes `02/11/2026` and another writes `4 Nov 2026`. The helper tries each shape until one fits.
 </details>
 
 <details>
-<summary>5. Why do we use .lower() before we look for "total"?</summary>
+<summary>5. In read_date, what do try, except and pass do?</summary>
 
-Some shops write `TOTAL` and some write `Total`. Small letters make them look the same.
+`try` tries a shape. If it doesn't fit, `except` catches the error. `pass` does nothing, so the helper carries on with the next shape.
 </details>
 
 <details>
-<summary>6. What does read_money("price") give you, and why?</summary>
+<summary>6. What does read_money give back when there is no number? What happens next?</summary>
 
-0. The word `price` can't be turned into a number, so the helper does what `except` says and gives back 0.
+It gives 0. Then `read_receipt` writes `no total found` in the `check` column.
 </details>
 
 <details>
-<summary>7. A receipt has a total but no date. What mark does it get?</summary>
+<summary>7. Why is the US dollar bill left out of the sum?</summary>
 
-`check`. The helper marks a row to check if the total is 0 or the date is empty.
+It is in different money. It has to be changed into Australian dollars first, using the amount on the card statement.
 </details>
 
 <details>
-<summary>8. The summary says "Please check: Book Nook". Is the money spent right?</summary>
+<summary>8. The summary says there are four to check. Is the money spent right yet?</summary>
 
-Not yet. The Book Nook price is missing, so the sum is too low until somebody looks.
+No. The four are not in the sum, so it is too low until a person has dealt with them.
 </details>
 
 <details>
-<summary>9. A row is marked ok. Can it still be wrong?</summary>
+<summary>9. The check column is empty. Can the row still be wrong?</summary>
 
-Yes. `Total: see page 2` gives 2.0 and is marked `ok`. That is why you compare a few receipts with the list.
+Yes. The helper may have taken a `Total GST` line, or read an American date the wrong way round. It may also have counted the same invoice twice. Compare a few rows with the real receipts.
 </details>
 
 <details>
-<summary>10. Rosa has some receipts in dollars and some in pounds. What should she do?</summary>
+<summary>10. A supplier writes "Balance due" before the total. What do you change?</summary>
 
-Put them in two boxes, one for each kind of money. The helper would add them together as if they were the same.
+Add `"balance due"` to `TOTAL_WORDS`. In n8n, add it to the list called `totalWords`.
 </details>
 
 ## Practice work
 
-**Build one with your own receipts.**
+**Make a list from your own receipts.**
 
-1. Find five receipts of your own.
-2. Type them into a plain text file. Put the shop first, then a Date line, then a Total line.
-3. Leave one empty line between receipts, and no empty lines inside a receipt.
-4. Add up the totals with a calculator. Write down the answer.
-5. Now open the [fill-in-the-boxes notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/receipts-tracker/run.ipynb) and run your receipts through it.
-6. Look at the sum. Is it the same as your calculator?
-7. If it says `Please check`, find that receipt and see what is missing.
+1. Find five real receipts in your own inbox.
+2. Copy the text of each one into a plain text file. Put the supplier's name on the first line of each. Leave out card numbers and home addresses.
+3. Put a line with `-----` between them.
+4. Write down the supplier, date and total for each one on paper.
+5. Open the [fill-in-the-boxes notebook](https://colab.research.google.com/github/HackrLife/Automations/blob/main/receipts-tracker/run.ipynb) and run your receipts through it.
+6. Add up the good ones with a calculator. Is it the same sum?
+7. If one goes to the check list, find out why. Which word or date style did the helper not know?
 
-**You have done it well if** the helper gives the same sum as your calculator, and you can say why any receipt was marked to check.
+**You have done it well if** the helper's sum matches your calculator, and you can say why each receipt on the check list is there.
 
 ## You built this
 
-You can now make a helper that turns loose receipts into one tidy list, and tells somebody which ones to look at. Here is where to go next:
+You can now make a helper that turns loose receipts into one tidy list, and tells you which ones need a person. Here is where to go next:
 
 - **Use it:** [the notebook with boxes](https://colab.research.google.com/github/HackrLife/Automations/blob/main/receipts-tracker/run.ipynb), or [the free n8n file](free-workflow.json)
-- **Go deeper:** [the full tutorial](https://www.hackrlife.com/p/receipts-expense-log-n8n) adds Gmail, Gemini and Google Sheets
-- **Next use case:** [turn one piece of writing into three](../blog-drafts/learn.md), a short post, a thread and an email from the same words
+- **Go deeper:** [the full tutorial](https://www.hackrlife.com/p/receipts-expense-log-n8n) adds Gmail, Google Sheets and Gemini
+- **Next use case:** [turn one piece of writing into three](../blog-drafts/learn.md), a short post, a thread and an email from the same words.
