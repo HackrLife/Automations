@@ -40,6 +40,7 @@ RUN_NOTEBOOKS = {
     "contact-form-run.md": ("contact-form/run.ipynb", "contact-form/contact_form.py", "contact-form/sample/dogs.csv"),
     "reading-digest-run.md": ("reading-digest/run.ipynb", "reading-digest/reading_digest.py", "reading-digest/sample/space.csv"),
     "receipts-tracker-run.md": ("receipts-tracker/run.ipynb", "receipts-tracker/receipts_tracker.py", "receipts-tracker/sample/painter.txt"),
+    "blog-drafts-run.md": ("blog-drafts/run.ipynb", "blog-drafts/blog_drafts.py", "blog-drafts/sample/bread.txt"),
     "news-tracker-run.md": ("news-tracker/run.ipynb", "news-tracker/news_tracker.py", None),
 }
 LEARN_SECTIONS = ["## The story", "## Copy these three first", "### Example 4", "## What do we want to know?", "## Build the data",

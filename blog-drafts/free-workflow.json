@@ -1,0 +1,173 @@
+{
+  "name": "Turn one piece of writing into three drafts for free, with no accounts",
+  "nodes": [
+    {
+      "name": "Click to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Write your post here",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "title",
+              "name": "title",
+              "value": "How to keep bread soft",
+              "type": "string"
+            },
+            {
+              "id": "text",
+              "name": "text",
+              "value": "Fresh bread goes hard when it dries out. Keep it in a paper bag on day one. Move it to a tin on day two. Never put it in the fridge. Old bread makes lovely toast.",
+              "type": "string"
+            },
+            {
+              "id": "link",
+              "name": "link",
+              "value": "https://example.com/bread",
+              "type": "string"
+            },
+            {
+              "id": "short",
+              "name": "short_post_words",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "thread",
+              "name": "thread_words",
+              "value": 12,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "One item for each sentence",
+      "position": [
+        440,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// A full stop, ! or ? with a space after it ends a sentence\nconst text = $input.first().json.text.replace(/\\s+/g, ' ').trim();\nreturn text.replace(/([.!?]) /g, '$1|').split('|').map(sentence => ({ json: { sentence } }));"
+      }
+    },
+    {
+      "name": "Make the short post",
+      "position": [
+        680,
+        -180
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Keep whole sentences until the next one does not fit\nconst settings = $('Write your post here').first().json;\nconst sentences = $input.all().map(item => item.json.sentence);\nconst words = text => text.split(/\\s+/).filter(Boolean).length;\nconst pack = limit => {\n  const posts = [];\n  let post = '';\n  for (const sentence of sentences) {\n    const longer = (post + ' ' + sentence).trim();\n    if (words(longer) <= limit) { post = longer; }\n    else { if (post) posts.push(post); post = sentence; }\n  }\n  posts.push(post);\n  return posts;\n};\nreturn [{ json: { short_post: pack(settings.short_post_words)[0] + '\\n' + settings.link } }];"
+      }
+    },
+    {
+      "name": "Make the thread",
+      "position": [
+        680,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Share all the sentences out over as many posts as they need\nconst settings = $('Write your post here').first().json;\nconst sentences = $input.all().map(item => item.json.sentence);\nconst words = text => text.split(/\\s+/).filter(Boolean).length;\nconst pack = limit => {\n  const posts = [];\n  let post = '';\n  for (const sentence of sentences) {\n    const longer = (post + ' ' + sentence).trim();\n    if (words(longer) <= limit) { post = longer; }\n    else { if (post) posts.push(post); post = sentence; }\n  }\n  posts.push(post);\n  return posts;\n};\nconst posts = pack(settings.thread_words);\nreturn posts.map((post, i) => ({ json: { post: (i + 1) + '/' + posts.length + ' ' + post } }));"
+      }
+    },
+    {
+      "name": "Make the email",
+      "position": [
+        680,
+        180
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// The title, the first sentence and the link\nconst settings = $('Write your post here').first().json;\nconst first = $input.first().json.sentence;\nreturn [{ json: { email: 'Subject: ' + settings.title + '\\n\\n' + first + '\\n\\nRead the rest: ' + settings.link } }];"
+      }
+    },
+    {
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -300
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 200,
+        "content": "## Free to run\nNo accounts, no keys, no AI. Press run, then open the three boxes on the right to read your drafts.\n\nTo use your own writing, open **Write your post here** and change the title, the text and the link. Nothing is posted for you."
+      }
+    }
+  ],
+  "connections": {
+    "Click to run": {
+      "main": [
+        [
+          {
+            "node": "Write your post here",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write your post here": {
+      "main": [
+        [
+          {
+            "node": "One item for each sentence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item for each sentence": {
+      "main": [
+        [
+          {
+            "node": "Make the short post",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Make the thread",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Make the email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

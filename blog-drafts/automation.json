@@ -1,0 +1,24 @@
+{
+  "id": "blog-drafts",
+  "name": "Blog Drafts",
+  "summary": "Turns one blog post into a LinkedIn post, an X post, an X thread and a newsletter blurb for you to check. It never posts anything.",
+  "version": "1.0.0",
+  "workflow_name": "Turn a blog post into LinkedIn, X and newsletter drafts with Gemini",
+  "file": "workflow.json",
+  "apps": [
+    "Form",
+    "HTTP Request",
+    "Code",
+    "Basic LLM Chain",
+    "Google Gemini",
+    "Data table"
+  ],
+  "credentials": [
+    "Google Gemini"
+  ],
+  "tested": "2026-12-23",
+  "tutorial": "https://www.hackrlife.com/p/blog-post-to-social-drafts-n8n",
+  "first_published": "https://www.hackrlife.com/p/blog-post-to-social-drafts-n8n",
+  "first_published_date": "2026-11-01",
+  "status": "ready"
+}

@@ -1,0 +1,444 @@
+{
+  "name": "Turn a blog post into LinkedIn, X and newsletter drafts with Gemini",
+  "nodes": [
+    {
+      "name": "Blog Post Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        256
+      ],
+      "parameters": {
+        "formTitle": "Turn a blog post into social drafts",
+        "formDescription": "Paste a link to the post, or paste the text itself if the page will not load.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Post link",
+              "fieldName": "postUrl",
+              "fieldType": "text",
+              "placeholder": "https://example.com/blog/my-post"
+            },
+            {
+              "fieldLabel": "Post text (optional)",
+              "fieldName": "postText",
+              "fieldType": "textarea",
+              "placeholder": "Paste the full post here if the link does not work"
+            },
+            {
+              "fieldLabel": "Who reads your posts?",
+              "fieldName": "audience",
+              "fieldType": "text",
+              "placeholder": "e.g. small bakery owners"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "name": "Was Text Pasted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        256
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ ($json.postText || \"\").trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Clean Post Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        176
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const form = $('Blog Post Form').first().json;\nconst pasted = String(form.postText || '').trim();\nconst url = String(form.postUrl || '').trim();\nlet raw = pasted || String($json.data || '');\nlet title = '';\nif (pasted) {\n  const firstLine = pasted.split('\\n')[0].trim();\n  title = firstLine.length <= 120 ? firstLine : 'Untitled post';\n} else {\n  const m = raw.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);\n  if (m) title = m[1].trim();\n  raw = raw\n    .replace(/<(script|style|noscript|nav|header|footer|aside)[\\s\\S]*?<\\/\\1>/gi, ' ')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')\n    .replace(/&#39;|&rsquo;/g, \"'\").replace(/&quot;/g, '\"');\n}\nconst text = raw.replace(/\\s+/g, ' ').trim().slice(0, 12000);\nconst wordCount = text ? text.split(' ').length : 0;\nconst reason = wordCount < 150\n  ? 'Only ' + wordCount + ' words came through, which is too little to write from. If the page loads its text with JavaScript, paste the text into the form instead.'\n  : '';\nreturn { json: { title: title || 'Untitled post', url, audience: String(form.audience || '').trim() || 'small business owners', text, wordCount, source: pasted ? 'pasted text' : 'web page', reason } };"
+      }
+    },
+    {
+      "name": "Fetch Blog Post Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        400
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($json.postUrl || \"\").trim() }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Show What Went Wrong",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1184,
+        400
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "No drafts this time",
+        "completionMessage": "={{ $json.reason || $json.error?.message || $json.error || \"The page could not be read.\" }} Try again with the post text pasted into the form."
+      }
+    },
+    {
+      "name": "Enough Text To Work With?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        176
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.wordCount }}",
+              "rightValue": 150,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "name": "Write Social Post Drafts",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Audience: {{ $json.audience }}\nPost title: {{ $json.title }}\n\nPost text:\n{{ $json.text }}\n\nReturn JSON only, with exactly these keys:\n- \"linkedin\": one LinkedIn post of 120 to 200 words. Open with the most useful idea in the post, keep paragraphs short and end with a question for readers.\n- \"x_post\": one post for X under 260 characters, with no link and no hashtags.\n- \"x_thread\": an array of 3 to 5 posts for an X thread, each under 260 characters.\n- \"newsletter_blurb\": 50 to 70 words that make a subscriber want to read the full post.",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "You turn blog posts into social media drafts for a small business. Write plain, warm British English. No emoji. No hashtags, except at most two at the end of the LinkedIn post. Never invent facts, numbers, names or quotes that are not in the post. Reply with one JSON object and nothing else."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        224
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.4,
+          "maxOutputTokens": 2048
+        }
+      }
+    },
+    {
+      "name": "Check Lengths And Tidy Drafts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        112
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "function findDrafts(v) {\n  if (!v) return null;\n  if (typeof v === 'string') {\n    const s = v.replace(/^```(json)?/i, '').replace(/```$/, '').trim();\n    try { return findDrafts(JSON.parse(s)); } catch (e) { return null; }\n  }\n  if (typeof v === 'object') {\n    if (!Array.isArray(v) && 'linkedin' in v) return v;\n    for (const k of Object.keys(v)) { const r = findDrafts(v[k]); if (r) return r; }\n  }\n  return null;\n}\nconst post = $('Clean Post Text').item.json;\nconst drafts = findDrafts($json);\nif (!drafts) throw new Error('The AI reply was not valid JSON. Run the form again, or lower the temperature in the Gemini Chat Model node.');\nconst LIMIT = 280;\nconst warnings = [];\nfunction fit(s, label) {\n  s = String(s || '').trim();\n  if (s.length <= LIMIT) return s;\n  const cut = s.slice(0, LIMIT - 3);\n  warnings.push(label + ' was ' + s.length + ' characters, so it was shortened to fit X.');\n  return cut.slice(0, cut.lastIndexOf(' ')) + '...';\n}\nconst xPost = fit(drafts.x_post, 'The single X post');\nconst thread = (Array.isArray(drafts.x_thread) ? drafts.x_thread : [drafts.x_thread]).filter(Boolean).map((t, i) => fit(t, 'Thread post ' + (i + 1)));\nconst esc = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\\n/g, '<br>');\nconst screenHtml = '<h2>Your drafts are ready</h2>' +\n  (warnings.length ? '<p><b>Check before posting:</b> ' + esc(warnings.join(' ')) + '</p>' : '') +\n  '<h3>LinkedIn</h3><p>' + esc(drafts.linkedin) + '</p>' +\n  '<h3>X post (' + xPost.length + ' characters)</h3><p>' + esc(xPost) + '</p>' +\n  '<h3>X thread</h3><p>' + thread.map((t, i) => (i + 1) + '. ' + esc(t)).join('<br><br>') + '</p>' +\n  '<h3>Newsletter blurb</h3><p>' + esc(drafts.newsletter_blurb) + '</p>';\nreturn { json: { post_title: post.title, source: post.url || 'pasted text', linkedin: String(drafts.linkedin || '').trim(), x_post: xPost, x_thread: thread.join('\\n\\n'), newsletter_blurb: String(drafts.newsletter_blurb || '').trim(), warnings: warnings.join(' '), screenHtml } };"
+      }
+    },
+    {
+      "name": "Save Drafts To Data Table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1696,
+        112
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_TABLE_ID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "post_title": "={{ $json.post_title }}",
+            "source": "={{ $json.source }}",
+            "linkedin": "={{ $json.linkedin }}",
+            "x_post": "={{ $json.x_post }}",
+            "x_thread": "={{ $json.x_thread }}",
+            "newsletter_blurb": "={{ $json.newsletter_blurb }}",
+            "warnings": "={{ $json.warnings }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "post_title",
+              "displayName": "post_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedin",
+              "displayName": "linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "x_post",
+              "displayName": "x_post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "x_thread",
+              "displayName": "x_thread",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "newsletter_blurb",
+              "displayName": "newsletter_blurb",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "warnings",
+              "displayName": "warnings",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Show Drafts On Screen",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1920,
+        112
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "={{ $(\"Check Lengths And Tidy Drafts\").item.json.screenHtml }}"
+      }
+    }
+  ],
+  "connections": {
+    "Blog Post Form": {
+      "main": [
+        [
+          {
+            "node": "Was Text Pasted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Was Text Pasted?": {
+      "main": [
+        [
+          {
+            "node": "Clean Post Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Blog Post Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Post Text": {
+      "main": [
+        [
+          {
+            "node": "Enough Text To Work With?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Blog Post Page": {
+      "main": [
+        [
+          {
+            "node": "Clean Post Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show What Went Wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enough Text To Work With?": {
+      "main": [
+        [
+          {
+            "node": "Write Social Post Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show What Went Wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Social Post Drafts": {
+      "main": [
+        [
+          {
+            "node": "Check Lengths And Tidy Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Lengths And Tidy Drafts": {
+      "main": [
+        [
+          {
+            "node": "Save Drafts To Data Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Drafts To Data Table": {
+      "main": [
+        [
+          {
+            "node": "Show Drafts On Screen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write Social Post Drafts",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
